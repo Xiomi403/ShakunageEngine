@@ -30,14 +30,14 @@ namespace Shakunage
             Update();
         }
 
-        Log::Info("ゲームループ終了（" + std::to_string(m_frameCount) + " フレーム）");
+        Log::Info("ゲームループ終了（" + std::to_string(m_time.GetFrameCount()) + " フレーム／" + std::to_string(m_time.GetTotalTime()) + " 秒）");
     }
 
     bool Application::ProcessMessages()
     {
         MSG msg{};
 
-        // 届いている知らせがある間だけ取り出す。無ければすぐ次へ進む（待たない）
+        // 届いている知らせがある間だけ取り出す
         while (PeekMessageW(&msg, nullptr, 0, 0, PM_REMOVE))
         {
             if (msg.message == WM_QUIT)
@@ -54,9 +54,14 @@ namespace Shakunage
 
     void Application::Update()
     {
-        ++m_frameCount;
+        // ティックを更新する
+        m_time.Tick();
 
-        // タイトルバーにフレーム数を表示する
-        m_window.SetTitle(L"ShakunageEngine | Frame: " + std::to_wstring(m_frameCount));
+        // FPSが更新されたら
+        if (m_time.IsFpsUpdated())
+        {
+            // FPSの表示も更新する
+            m_window.SetTitle(L"ShakunageEngine | FPS: " + std::to_wstring(m_time.GetFps()));
+        }
     }
 }

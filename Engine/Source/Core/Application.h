@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Core/Window.h"
+#include "Core/Time.h"
 
 namespace Shakunage
 {
@@ -8,9 +9,10 @@ namespace Shakunage
     class Application
     {
     public:
+        // コンストラクタ
         Application();
+        // デストラクタ
         ~Application();
-
         // コピーは禁止する（Window と同じく、1つしかないものを持つため）
         Application(const Application&) = delete;
         Application& operator=(const Application&) = delete;
@@ -21,12 +23,12 @@ namespace Shakunage
     private:
         // 届いている知らせを全部処理する。終了の知らせ（WM_QUIT）が来たら false を返す
         bool ProcessMessages();
-
         // 1フレーム分の仕事
         void Update();
 
+        // ウィンドウクラス
         Window m_window;
-
-        unsigned long long m_frameCount = 0;  // これまでに回ったフレームの数
+        // タイマークラス
+        Time m_time;
     };
 }
