@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Editor/Editor.vcxproj" Id="a1f3d9c2-6b4e-4a8d-b7c1-2e9f0d3a5b61" />
+  <Project Path="Engine/Engine.vcxproj" Id="5b8e2c41-7d3a-4f6b-9e21-3c4d5a6b7e80" />
+</Solution>
