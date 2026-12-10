@@ -71,6 +71,11 @@ namespace Shakunage
         Log::Info("ウィンドウを破棄");
     }
 
+    void Window::SetTitle(const std::wstring& title)
+    {
+        SetWindowTextW(m_hwnd, title.c_str());
+    }
+
     LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
         switch (message)

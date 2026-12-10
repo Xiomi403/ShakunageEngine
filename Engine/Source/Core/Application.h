@@ -1,0 +1,32 @@
+﻿#pragma once
+
+#include "Core/Window.h"
+
+namespace Shakunage
+{
+    // エンジン全体の「本体」。ウィンドウを持ち、ゲームループを回す
+    class Application
+    {
+    public:
+        Application();
+        ~Application();
+
+        // コピーは禁止する（Window と同じく、1つしかないものを持つため）
+        Application(const Application&) = delete;
+        Application& operator=(const Application&) = delete;
+
+        // ゲームループを回す。ウィンドウが閉じられたら戻ってくる
+        void Run();
+
+    private:
+        // 届いている知らせを全部処理する。終了の知らせ（WM_QUIT）が来たら false を返す
+        bool ProcessMessages();
+
+        // 1フレーム分の仕事
+        void Update();
+
+        Window m_window;
+
+        unsigned long long m_frameCount = 0;  // これまでに回ったフレームの数
+    };
+}

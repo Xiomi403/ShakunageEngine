@@ -1,5 +1,5 @@
 ﻿#include "Core/Log.h"
-#include "Core/Window.h"
+#include "Core/Application.h"
 
 
 int main()
@@ -8,14 +8,9 @@ int main()
     Shakunage::Log::Info("ShakunageEngine 起動");
 
     {
-        Shakunage::Window window(L"ShakunageEngine", 1280, 720);
+        Shakunage::Application app;
 
-        MSG msg{};
-        while (GetMessageW(&msg, nullptr, 0, 0) > 0)
-        {
-            TranslateMessage(&msg);
-            DispatchMessageW(&msg);
-        }
+        app.Run();
     }
 
     Shakunage::Log::Info("ShakunageEngine 終了");

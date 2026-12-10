@@ -26,6 +26,9 @@ namespace Shakunage
         // 作ったウィンドウのハンドル
         HWND GetHandle() const { return m_hwnd; }
 
+        // タイトルバーの文字を変える
+        void SetTitle(const std::wstring& title);
+
     private:
         // Windows から届く知らせを受け取る関数
         static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
