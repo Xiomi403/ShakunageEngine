@@ -5,23 +5,18 @@
 
 namespace Shakunage
 {
-    namespace
-    {
-        // ウィンドウの初期設定
-        // 単元2-2で AppConfig に移し、後からエディタで変えられるようにする
-        constexpr const wchar_t* kWindowTitle = L"ShakunageEngine";
-        constexpr int kWindowWidth = 1280;
-        constexpr int kWindowHeight = 720;
-    }
-
     Application::Application()
-        : m_window(kWindowTitle, kWindowWidth, kWindowHeight)
+        : m_window(m_config.m_title, m_config.m_width, m_config.m_height)
+        , m_renderer(m_graphicsDevice, m_window.GetHandle(), m_config.m_backBufferCount)
     {
         Log::Info("Application を作成");
     }
 
     Application::~Application()
     {
+        // GPU が使っている途中の物を片付けないよう、メンバが片付けられる前に GPU の仕事が終わるのを待つ
+        m_graphicsDevice.WaitForGpu();
+
         Log::Info("Application を破棄");
     }
 
@@ -72,9 +67,12 @@ namespace Shakunage
         // タイトルの書き換えは重いので、FPS が確定したフレームだけ行う
         if (m_time.IsFpsUpdated())
         {
-            m_window.SetTitle(std::wstring(kWindowTitle)
+            m_window.SetTitle(m_config.m_title
                 + L" | FPS: "
                 + std::to_wstring(m_time.GetFps()));
         }
+
+        // 描画は1フレームの最後に行う
+        m_renderer.Render(m_config.m_vsync);
     }
 }

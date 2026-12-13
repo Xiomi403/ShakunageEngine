@@ -84,6 +84,8 @@
     <ClCompile Include="Source\Graphics\AdapterSelector.cpp" />
     <ClCompile Include="Source\Graphics\GraphicsDevice.cpp" />
     <ClCompile Include="Source\Core\StringUtil.cpp" />
+    <ClCompile Include="Source\Graphics\SwapChain.cpp" />
+    <ClCompile Include="Source\Graphics\Renderer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Core\Application.h" />
@@ -97,6 +99,9 @@
     <ClInclude Include="Source\Graphics\GraphicsDevice.h" />
     <ClInclude Include="Source\Graphics\GraphicsConstants.h" />
     <ClInclude Include="Source\Core\StringUtil.h" />
+    <ClInclude Include="Source\Core\AppConfig.h" />
+    <ClInclude Include="Source\Graphics\SwapChain.h" />
+    <ClInclude Include="Source\Graphics\Renderer.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
