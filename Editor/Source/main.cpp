@@ -1,15 +1,16 @@
-﻿#include "Core/Log.h"
-#include "Core/Application.h"
-
+﻿#include "Core/Application.h"
+#include "Core/Log.h"
 
 int main()
 {
+    // ログを日本語で表示できるようにしてから、起動を知らせる
     Shakunage::Log::Initialize();
     Shakunage::Log::Info("ShakunageEngine 起動");
 
+    // アプリケーションを作ってゲームループを回す
+    // ブロックを抜けた時点で片付けが終わるので、終了のログより先に破棄のログが出る
     {
         Shakunage::Application app;
-
         app.Run();
     }
 

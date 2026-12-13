@@ -71,6 +71,9 @@
     <ClInclude Include="Source\Graphics\GraphicsDevice.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Graphics\GraphicsConstants.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Core\StringUtil.h">
       <Filter>Source\Core</Filter>
     </ClInclude>

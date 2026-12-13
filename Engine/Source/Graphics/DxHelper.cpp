@@ -8,19 +8,21 @@ namespace Shakunage
 {
     void ThrowIfFailed(HRESULT hr, const std::string& message, std::source_location location)
     {
-        // 失敗していたら
-        if (FAILED(hr))
+        // 成功していれば何もしない
+        if (SUCCEEDED(hr))
         {
-            // メッセージを表示
-            const std::string text = std::format(
-                "{} に失敗（HRESULT: 0x{:08X}）{}({})",
-                message,                        // エラー内容
-                static_cast<unsigned int>(hr),  // エラーコード
-                location.file_name(),           // エラーが起きたファイル
-                location.line());               // エラーが起きた行
-
-            Log::Error(text);
-            throw std::runtime_error(text);
+            return;
         }
+
+        // 何に失敗したか、エラーコード、呼んだファイルと行を1行にまとめる
+        const std::string text = std::format(
+            "{} に失敗（HRESULT: 0x{:08X}）{}({})",
+            message,
+            static_cast<unsigned int>(hr),
+            location.file_name(),
+            location.line());
+
+        Log::Error(text);
+        throw std::runtime_error(text);
     }
 }

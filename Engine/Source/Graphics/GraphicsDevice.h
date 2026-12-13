@@ -1,23 +1,22 @@
 ﻿#pragma once
 
-#include <wrl/client.h>
 #include <directx/d3d12.h>
+#include <wrl/client.h>
 
 namespace Shakunage
 {
-    // GPU への窓口（デバイス）を作って持つ係
+    // GPU への窓口になるデバイスを作って持つクラス
     class GraphicsDevice
     {
     public:
-        // コンストラクタ（デバッグレイヤー → GPU選び → デバイス作成）
+        // デバッグレイヤーを有効にし、GPU を選んでデバイスを作る
         GraphicsDevice();
-        // デストラクタ
         ~GraphicsDevice();
-        // コピーは禁止する
+
         GraphicsDevice(const GraphicsDevice&) = delete;
         GraphicsDevice& operator=(const GraphicsDevice&) = delete;
 
-        // デバイスを見るだけとして渡す
+        // 持ち主はこのクラスのまま、デバイスを見るだけのポインタを返す
         ID3D12Device* GetDevice() const;
 
     private:

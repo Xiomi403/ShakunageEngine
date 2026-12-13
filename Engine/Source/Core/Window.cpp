@@ -7,42 +7,55 @@ namespace Shakunage
 {
     namespace
     {
-        // ウィンドウクラスの名前
+        // Windows に登録するウィンドウクラスの名前
         constexpr const wchar_t* kClassName = L"ShakunageWindowClass";
+
+        // 枠・タイトルバー・最大化ボタンなどが付いた、普通のウィンドウの見た目
+        constexpr DWORD kWindowStyle = WS_OVERLAPPEDWINDOW;
     }
 
     Window::Window(const std::wstring& title, int width, int height)
         : m_instance(GetModuleHandleW(nullptr))
     {
-        //  ウィンドウクラスを Windows に登録する
-        WNDCLASSEXW wc{};
-        wc.cbSize        = sizeof(wc);
-        wc.style         = CS_HREDRAW | CS_VREDRAW;
-        wc.lpfnWndProc   = WindowProc;                                  // お知らせを受け取る関数
-        wc.hInstance     = m_instance;
-        wc.hCursor       = LoadCursorW(nullptr, IDC_ARROW);             // 普通の矢印カーソル
-        wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
-        wc.lpszClassName = kClassName;
-        if (RegisterClassExW(&wc) == 0)
+        // ウィンドウクラスを Windows に登録する
+        // 知らせを受け取る関数に WindowProc、カーソルに普通の矢印、背景にシステムのウィンドウ色を指定する
+        WNDCLASSEXW windowClass{};
+        windowClass.cbSize = sizeof(windowClass);
+        windowClass.style = CS_HREDRAW | CS_VREDRAW;
+        windowClass.lpfnWndProc = WindowProc;
+        windowClass.hInstance = m_instance;
+        windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+        windowClass.lpszClassName = kClassName;
+
+        if (RegisterClassExW(&windowClass) == 0)
         {
             Log::Error("ウィンドウクラスの登録に失敗");
             throw std::runtime_error("RegisterClassExW failed");
         }
 
-        // 中身が width x height になるよう、枠を含めた大きさを計算する
+        // 中身が width と height になるように、枠を含めた大きさを計算する
         RECT rect{ 0, 0, width, height };
-        AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, FALSE);
+        AdjustWindowRect(&rect, kWindowStyle, FALSE);
 
-        //  設計図からウィンドウを作る
+        const int windowWidth = rect.right - rect.left;
+        const int windowHeight = rect.bottom - rect.top;
+
+        // 登録したウィンドウクラスからウィンドウを作る
+        // 出す位置は Windows に任せ、親ウィンドウとメニューは持たない
         m_hwnd = CreateWindowExW(
-            0,                                      // 追加の見た目
-            kClassName,                             // どの設計図から作るか
-            title.c_str(),                          // タイトルバーの文字
-            WS_OVERLAPPEDWINDOW,                    // 普通のウィンドウ
-            CW_USEDEFAULT, CW_USEDEFAULT,           // 出す位置
-            rect.right - rect.left,                 // 枠込みの幅
-            rect.bottom - rect.top,                 // 枠込みの高さ
-            nullptr, nullptr, m_instance, nullptr);
+            0,
+            kClassName,
+            title.c_str(),
+            kWindowStyle,
+            CW_USEDEFAULT,
+            CW_USEDEFAULT,
+            windowWidth,
+            windowHeight,
+            nullptr,
+            nullptr,
+            m_instance,
+            nullptr);
 
         if (m_hwnd == nullptr)
         {
@@ -50,18 +63,18 @@ namespace Shakunage
             throw std::runtime_error("CreateWindowExW failed");
         }
 
-        // 作ったウィンドウを画面に表示する
-        if (IsWindow(m_hwnd))
-        {
-            ShowWindow(m_hwnd, SW_SHOW);
-        }
+        ShowWindow(m_hwnd, SW_SHOW);
 
-        Log::Info("ウィンドウを作成（" + std::to_string(width) + "x" + std::to_string(height) + "）");
+        Log::Info("ウィンドウを作成（"
+            + std::to_string(width)
+            + "x"
+            + std::to_string(height)
+            + "）");
     }
 
     Window::~Window()
     {
-        // ウィンドウがまだあれば破棄する
+        // ✕ボタンで閉じられた後は、もう破棄されているので確かめてから破棄する
         if (IsWindow(m_hwnd))
         {
             DestroyWindow(m_hwnd);
@@ -76,16 +89,22 @@ namespace Shakunage
         SetWindowTextW(m_hwnd, title.c_str());
     }
 
+    HWND Window::GetHandle() const
+    {
+        return m_hwnd;
+    }
+
     LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
         switch (message)
         {
+        // ウィンドウが破棄されたら、ゲームループに終了の知らせを送る
         case WM_DESTROY:
             PostQuitMessage(0);
             return 0;
         }
 
-        // 自分で扱わない知らせは、Windowsに任せる
+        // 自分で扱わない知らせは、Windows に任せる
         return DefWindowProcW(hwnd, message, wParam, lParam);
     }
 }

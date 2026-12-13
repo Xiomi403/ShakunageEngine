@@ -1,43 +1,39 @@
 ﻿#pragma once
-#include <chrono>
+
 #include "Core/FpsCounter.h"
+
+#include <chrono>
 
 namespace Shakunage
 {
-    // 時間を測る係
+    // フレームごとの経過時間と起動からの合計時間を測り、FPS の計測も受け持つクラス
     class Time
     {
     public:
-        // コンストラクタ
         Time();
-        // デストラクタ
         ~Time();
-        // コピーコンストラクタは禁止
+
         Time(const Time&) = delete;
         Time& operator=(const Time&) = delete;
 
-        // デルタタイム・合計時間を計算しFpsCounterも進める
+        // 毎フレーム1回呼び、デルタタイムと合計時間を更新して FpsCounter も進める
         void Tick();
-        // デルタタイムを返す
+
         float GetDeltaTime() const;
-        // 合計時間を返す
         double GetTotalTime() const;
-        // FpsCounterのFPSをそのまま返す
+
+        // FpsCounter の値をそのまま返す
         int GetFps() const;
-        // FpsCounter が今回計算し直したかを返す
         bool IsFpsUpdated() const;
-        // FpsCounterの合計フレーム数をそのまま返す
         unsigned long long GetFrameCount() const;
 
     private:
-        // 前回 Tick したときの時刻
-        std::chrono::steady_clock::time_point m_lastTime = 
-            std::chrono::steady_clock::now();
-        // デルタタイム(秒)
+        // 前回 Tick したときの時刻と、そこから求めた秒単位の時間
+        std::chrono::steady_clock::time_point m_lastTime = std::chrono::steady_clock::now();
         float m_deltaTime = 0.0f;
-        // 合計時間(秒)
         double m_totalTime = 0.0;
-        // FPS を数える係
+
+        // FPS を数えるクラス
         FpsCounter m_fpsCounter;
     };
 }

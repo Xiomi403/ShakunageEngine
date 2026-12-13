@@ -2,37 +2,36 @@
 
 namespace Shakunage
 {
-    // FPSを数える係
+    // 1秒ごとにフレーム数を数え、FPS として記録するクラス
     class FpsCounter
     {
     public:
-        // コンストラクタ
         FpsCounter();
-        // デストラクタ
         ~FpsCounter();
-        // コピーコンストラクタは禁止
+
         FpsCounter(const FpsCounter&) = delete;
         FpsCounter& operator=(const FpsCounter&) = delete;
 
-        // 更新処理
+        // 1フレーム分の時間を受け取り、1秒たったら FPS を確定する
         void Update(float deltaTime);
-        // FPS取得
+
         int GetFps() const;
-        // 更新したか
         bool IsUpdated() const;
-        // 合計フレーム数を返す
         unsigned long long GetTotalFrameCount() const;
 
     private:
-        // 前回の計算から経った時間
+        // FPS を確定する間隔の秒数
+        static constexpr float kUpdateInterval = 1.0f;
+
+        // 1秒の区切りまで数えている途中の値
         float m_elapsedTime = 0.0f;
-        // 前回の計算から回ったフレーム数
         int m_frameCount = 0;
-        // 計算したFPS
+
+        // 確定した結果と、このフレームで確定したかどうか
         int m_fps = 0;
-        // 起動からの合計フレーム数
-        unsigned long long m_totalFrameCount = 0;
-        // 今回計算しなおしたか
         bool m_isUpdated = false;
+
+        // 起動してからの合計フレーム数
+        unsigned long long m_totalFrameCount = 0;
     };
 }

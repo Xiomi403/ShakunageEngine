@@ -1,10 +1,12 @@
-﻿// ============================================================
-// Log.cpp  ―  ログ出力の「定義」（中身）
-// ============================================================
-#include "Core/Log.h"
+﻿#include "Core/Log.h"
 
-#define WIN32_LEAN_AND_MEAN   // Windows.h から使わない部分を省いて、ビルドを軽くする
-#define NOMINMAX              // Windows.h の min / max が std::min / std::max とぶつかるのを防ぐ
+// Windows.h から使わない部分を省き、min と max が標準ライブラリとぶつかるのを防ぐ
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
 #include <Windows.h>
 
 #include <iostream>
@@ -13,8 +15,13 @@ namespace Shakunage::Log
 {
     void Initialize()
     {
-        // コンソールの文字コードを UTF-8 にする（日本語が文字化けしないように）
+        // コンソールの文字コードを UTF-8 にして、日本語が文字化けしないようにする
         SetConsoleOutputCP(CP_UTF8);
+    }
+
+    void Info(const std::string& message)
+    {
+        std::cout << "[Info] " << message << "\n";
     }
 
     void Warning(const std::string& message)
@@ -25,10 +32,5 @@ namespace Shakunage::Log
     void Error(const std::string& message)
     {
         std::cout << "[Error] " << message << "\n";
-    }
-
-    void Info(const std::string& message)
-    {
-        std::cout << "[Info] " << message << "\n";
     }
 }

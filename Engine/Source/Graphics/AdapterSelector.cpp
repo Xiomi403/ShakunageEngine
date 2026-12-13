@@ -1,8 +1,10 @@
 ﻿#include "Graphics/AdapterSelector.h"
 #include "Core/Log.h"
 #include "Core/StringUtil.h"
+#include "Graphics/GraphicsConstants.h"
 
 #include <directx/d3d12.h>
+
 #include <stdexcept>
 
 namespace Shakunage::AdapterSelector
@@ -13,28 +15,39 @@ namespace Shakunage::AdapterSelector
 
         for (UINT i = 0; ; ++i)
         {
-            // i 番目に高性能なGPUを取り出す。もう残っていなければ終わり
-            if (factory->EnumAdapterByGpuPreference(
-                i, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(&adapter)) == DXGI_ERROR_NOT_FOUND)
+            // i 番目に高性能な GPU を取り出す。もう残っていなければ探すのをやめる
+            const HRESULT enumResult = factory->EnumAdapterByGpuPreference(
+                i,
+                DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE,
+                IID_PPV_ARGS(&adapter));
+
+            if (enumResult == DXGI_ERROR_NOT_FOUND)
             {
                 break;
             }
 
-            // GPU の情報を読む
+            // GPU の情報を読み、ソフトウェアで動く GPU は飛ばす
             DXGI_ADAPTER_DESC1 desc{};
             adapter->GetDesc1(&desc);
 
-            // ソフトウェアのGPUは飛ばす
-            if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)
+            const bool isSoftware = (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) != 0;
+            if (isSoftware)
             {
                 continue;
             }
 
-            // DX12 が使えるか確かめる
-            if (SUCCEEDED(D3D12CreateDevice(
-                adapter.Get(), D3D_FEATURE_LEVEL_11_0, __uuidof(ID3D12Device), nullptr)))
+            // デバイスの入れ物を渡さずに呼び、作れるかどうかだけを確かめる
+            const HRESULT createResult = D3D12CreateDevice(
+                adapter.Get(),
+                kMinFeatureLevel,
+                __uuidof(ID3D12Device),
+                nullptr);
+
+            if (SUCCEEDED(createResult))
             {
                 Log::Info("使用するGPU: " + ToUtf8(desc.Description));
+
+                // ローカル変数を返すので、コピーではなく持ち主の引っ越しになる
                 return adapter;
             }
         }

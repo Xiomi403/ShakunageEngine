@@ -95,6 +95,7 @@
     <ClInclude Include="Source\Graphics\DebugLayer.h" />
     <ClInclude Include="Source\Graphics\AdapterSelector.h" />
     <ClInclude Include="Source\Graphics\GraphicsDevice.h" />
+    <ClInclude Include="Source\Graphics\GraphicsConstants.h" />
     <ClInclude Include="Source\Core\StringUtil.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
