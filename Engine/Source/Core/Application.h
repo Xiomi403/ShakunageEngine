@@ -2,6 +2,7 @@
 
 #include "Core/Window.h"
 #include "Core/Time.h"
+#include "Graphics/GraphicsDevice.h"
 
 namespace Shakunage
 {
@@ -28,6 +29,8 @@ namespace Shakunage
 
         // ウィンドウクラス
         Window m_window;
+        // グラフィックデバイスクラス
+        GraphicsDevice m_graphicsDevice;
         // タイマークラス
         Time m_time;
     };
