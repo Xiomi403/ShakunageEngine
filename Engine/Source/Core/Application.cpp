@@ -100,6 +100,21 @@ namespace Shakunage
                 + std::to_wstring(m_time.GetFps()));
         }
 
+        // 最小化されている間は画面が見えないので、描かない
+        if (m_window.IsMinimized())
+        {
+            return;
+        }
+
+        // 大きさが変わっていたら、描く前に画面を作り直す
+        if (m_window.IsResized())
+        {
+            m_renderer.Resize(
+                static_cast<UINT>(m_window.GetWidth()),
+                static_cast<UINT>(m_window.GetHeight()));
+            m_window.ResetResized();
+        }
+
         // 描画は1フレームの最後に行う
         m_renderer.Render(CalculateBackgroundColor(m_time.GetTotalTime()), m_config.m_vsync);
     }

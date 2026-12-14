@@ -35,6 +35,9 @@ namespace Shakunage
         // 裏で描き終えた画面を表に出す
         // vsync が true なら画面の書き換えの合図を待ってから出す
         void Present(bool vsync);
+        // バックバッファを width × height の大きさで作り直す
+        // GPU がバックバッファを使い終えてから呼ぶこと
+        void Resize(const GraphicsDevice& device, UINT width, UINT height);
 
         // 今のフレームで描き込む裏の画面の番号を返す。Present するたびに次の番号に変わる
         UINT GetCurrentBackBufferIndex() const;

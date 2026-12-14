@@ -16,6 +16,8 @@ namespace Shakunage
 
     Window::Window(const std::wstring& title, int width, int height)
         : m_instance(GetModuleHandleW(nullptr))
+        , m_width(width)
+        , m_height(height)
     {
         // ウィンドウクラスを Windows に登録する
         // 知らせを受け取る関数に WindowProc、カーソルに普通の矢印、背景にシステムのウィンドウ色を指定する
@@ -43,6 +45,7 @@ namespace Shakunage
 
         // 登録したウィンドウクラスからウィンドウを作る
         // 出す位置は Windows に任せ、親ウィンドウとメニューは持たない
+        // 最後に自分自身の住所を渡し、WindowProc からこの Window を見つけられるようにする
         m_hwnd = CreateWindowExW(
             0,
             kClassName,
@@ -55,7 +58,7 @@ namespace Shakunage
             nullptr,
             nullptr,
             m_instance,
-            nullptr);
+            this);
 
         if (m_hwnd == nullptr)
         {
@@ -89,15 +92,58 @@ namespace Shakunage
         SetWindowTextW(m_hwnd, title.c_str());
     }
 
+    void Window::ResetResized()
+    {
+        m_isResized = false;
+    }
+
     HWND Window::GetHandle() const
     {
         return m_hwnd;
     }
 
+    int Window::GetWidth() const
+    {
+        return m_width;
+    }
+
+    int Window::GetHeight() const
+    {
+        return m_height;
+    }
+
+    bool Window::IsResized() const
+    {
+        return m_isResized;
+    }
+
+    bool Window::IsMinimized() const
+    {
+        return m_isMinimized;
+    }
+
     LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
+        // 作られたときの最初の知らせで、CreateWindowExW に渡した Window の住所をウィンドウに覚えさせる
+        if (message == WM_NCCREATE)
+        {
+            const CREATESTRUCTW* createStruct = reinterpret_cast<const CREATESTRUCTW*>(lParam);
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(createStruct->lpCreateParams));
+        }
+
+        // 覚えさせた住所から、この知らせを受け取る Window を取り出す
+        // WM_NCCREATE より前の知らせでは、まだ何も覚えていないので nullptr になる
+        Window* const window = reinterpret_cast<Window*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+
         switch (message)
         {
+        // 大きさが変わったら、Window に新しい大きさを覚えさせる
+        case WM_SIZE:
+            if (window != nullptr)
+            {
+                window->OnSize(wParam, lParam);
+            }
+            return 0;
         // ウィンドウが破棄されたら、ゲームループに終了の知らせを送る
         case WM_DESTROY:
             PostQuitMessage(0);
@@ -106,5 +152,31 @@ namespace Shakunage
 
         // 自分で扱わない知らせは、Windows に任せる
         return DefWindowProcW(hwnd, message, wParam, lParam);
+    }
+
+    void Window::OnSize(WPARAM wParam, LPARAM lParam)
+    {
+        // 最小化されると幅と高さが 0 で届くので、印だけ付けて大きさは覚え直さない
+        if (wParam == SIZE_MINIMIZED)
+        {
+            m_isMinimized = true;
+            return;
+        }
+
+        m_isMinimized = false;
+
+        // lParam の下半分に幅、上半分に高さが入っている
+        const int width = LOWORD(lParam);
+        const int height = HIWORD(lParam);
+
+        // 最小化から戻したときなど、大きさが同じなら作り直さなくてよい
+        if (width == m_width && height == m_height)
+        {
+            return;
+        }
+
+        m_width = width;
+        m_height = height;
+        m_isResized = true;
     }
 }

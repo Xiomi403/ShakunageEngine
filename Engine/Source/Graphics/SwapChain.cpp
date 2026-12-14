@@ -95,6 +95,38 @@ namespace Shakunage
             "画面の入れ替え");
     }
 
+    void SwapChain::Resize(const GraphicsDevice& device, UINT width, UINT height)
+    {
+        // ResizeBuffers は、バックバッファを1つでも握っていると失敗するので、先にすべて手放す
+        for (Microsoft::WRL::ComPtr<ID3D12Resource>& backBuffer : m_backBuffers)
+        {
+            backBuffer.Reset();
+        }
+
+        // 枚数・色の形式・フラグは作ったときと同じものを渡す必要があるので、今の設定を読み出して使い回す
+        DXGI_SWAP_CHAIN_DESC1 swapChainDesc{};
+        ThrowIfFailed(
+            m_swapChain->GetDesc1(&swapChainDesc),
+            "スワップチェーンの設定の取得");
+        ThrowIfFailed(
+            m_swapChain->ResizeBuffers(
+                swapChainDesc.BufferCount,
+                width,
+                height,
+                swapChainDesc.Format,
+                swapChainDesc.Flags),
+            "バックバッファの大きさの変更");
+
+        // 新しいバックバッファを取り出し、RTV を同じ棚の位置に置き直す
+        CreateRenderTargetViews(device.GetDevice());
+
+        Log::Info("スワップチェーンの大きさを変更（"
+            + std::to_string(width)
+            + "x"
+            + std::to_string(height)
+            + "）");
+    }
+
     UINT SwapChain::GetCurrentBackBufferIndex() const
     {
         return m_swapChain->GetCurrentBackBufferIndex();

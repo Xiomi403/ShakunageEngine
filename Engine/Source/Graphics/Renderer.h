@@ -30,6 +30,9 @@ namespace Shakunage
         // 画面を clearColor で塗り、表に出す
         void Render(const std::array<float, 4>& clearColor, bool vsync);
 
+        // 画面の大きさを width × height に合わせて作り直す
+        void Resize(UINT width, UINT height);
+
     private:
         // バックバッファの枚数分のコマンドアロケータと、コマンドリストを1つ作る
         void CreateCommandObjects(UINT bufferCount);

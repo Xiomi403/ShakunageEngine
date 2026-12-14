@@ -53,6 +53,14 @@ namespace Shakunage
         m_frameFenceValues[index] = m_graphicsDevice.Signal();
     }
 
+    void Renderer::Resize(UINT width, UINT height)
+    {
+        // GPU が古いバックバッファを使い終わるまで、全部の仕事を待つ
+        m_graphicsDevice.WaitForGpu();
+
+        m_swapChain.Resize(m_graphicsDevice, width, height);
+    }
+
     void Renderer::CreateCommandObjects(UINT bufferCount)
     {
         ID3D12Device* device = m_graphicsDevice.GetDevice();
