@@ -32,6 +32,10 @@ namespace Shakunage
         // コマンドキューに渡した仕事が、GPU ですべて終わるまで待つ
         // GPU が使っている物を片付ける前や、作り直す前に呼ぶ
         void WaitForGpu();
+        // ここまでにキューに渡した仕事がすべて終わったら書き込まれる番号を頼み、その番号を返す
+        std::uint64_t Signal();
+        // フェンスに fenceValue 以上の番号が書き込まれるまで待つ。もう届いていれば待たずに戻る
+        void WaitForFenceValue(std::uint64_t fenceValue);
 
         // 3つとも、持ち主はこのクラスのまま、見るだけのポインタを返す
         IDXGIFactory6* GetFactory() const;

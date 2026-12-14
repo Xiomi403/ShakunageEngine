@@ -36,6 +36,13 @@ namespace Shakunage
         // vsync が true なら画面の書き換えの合図を待ってから出す
         void Present(bool vsync);
 
+        // 今のフレームで描き込む裏の画面の番号を返す。Present するたびに次の番号に変わる
+        UINT GetCurrentBackBufferIndex() const;
+        // index 番のバックバッファを、持ち主はこのクラスのまま、見るだけのポインタで返す
+        ID3D12Resource* GetBackBuffer(UINT index) const;
+        // index 番のバックバッファを指す RTV の、棚の中の位置を返す
+        D3D12_CPU_DESCRIPTOR_HANDLE GetRtvHandle(UINT index) const;
+
     private:
         // バックバッファごとに、描き込み先を指す RTV を作る
         void CreateRenderTargetViews(ID3D12Device* device);

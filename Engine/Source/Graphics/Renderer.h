@@ -2,27 +2,54 @@
 
 #include "Graphics/SwapChain.h"
 
+#include <directx/d3d12.h>
+#include <wrl/client.h>
+
+#include <array>
+#include <cstdint>
+#include <vector>
+
 namespace Shakunage
 {
     class GraphicsDevice;
 
     // 毎フレームの描画の流れをまとめるクラス
-    // 今は画面を表に出すだけで、単元2-3で色を塗る処理を足す
+    // GPU に渡す描く仕事を書き込み、画面を塗って表に出す
     class Renderer
     {
     public:
         // hwnd のウィンドウに描くための準備をする
-        Renderer(const GraphicsDevice& device, HWND hwnd, UINT bufferCount);
+        // device は持ち主の Application が片付けるまで覚えておき、毎フレームの同期に使う
+        Renderer(GraphicsDevice& device, HWND hwnd, UINT bufferCount);
+        // GPU の仕事が終わるのを待ってから片付ける
         ~Renderer();
 
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
-        // 1フレーム分を描いて画面に出す
-        void Render(bool vsync);
+        // 画面を clearColor で塗り、表に出す
+        void Render(const std::array<float, 4>& clearColor, bool vsync);
 
     private:
+        // バックバッファの枚数分のコマンドアロケータと、コマンドリストを1つ作る
+        void CreateCommandObjects(UINT bufferCount);
+        // index 番のバックバッファの使い道を before から after に切り替える命令を書き込む
+        void TransitionBackBuffer(UINT index, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
+        // 書き込んだ命令を締めて、GPU に渡す
+        void ExecuteCommandList();
+
+        // 持ち主は Application で、Renderer は見るだけ
+        // 毎フレームの同期と、片付ける前の待ちに使う
+        GraphicsDevice& m_graphicsDevice;
+
         // 画面の入れ替えを受け持つ部品。Renderer と同じ寿命なので直接持つ
         SwapChain m_swapChain;
+
+        // 命令を書き込む紙。GPU が読み終えるまで書き直せないので、バックバッファ1枚につき1つ持つ
+        std::vector<Microsoft::WRL::ComPtr<ID3D12CommandAllocator>> m_commandAllocators;
+        // 紙に命令を書き込むペン。書き終えたら次の紙に持ち替えるので1つでよい
+        Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> m_commandList;
+        // バックバッファごとに、最後に頼んだ仕事のフェンスの番号
+        std::vector<std::uint64_t> m_frameFenceValues;
     };
 }

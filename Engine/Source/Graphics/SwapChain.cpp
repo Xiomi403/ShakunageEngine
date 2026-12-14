@@ -95,6 +95,25 @@ namespace Shakunage
             "画面の入れ替え");
     }
 
+    UINT SwapChain::GetCurrentBackBufferIndex() const
+    {
+        return m_swapChain->GetCurrentBackBufferIndex();
+    }
+
+    ID3D12Resource* SwapChain::GetBackBuffer(UINT index) const
+    {
+        return m_backBuffers[index].Get();
+    }
+
+    D3D12_CPU_DESCRIPTOR_HANDLE SwapChain::GetRtvHandle(UINT index) const
+    {
+        // RTV は棚に1枚ずつ並べてあるので、先頭から index 枠ぶんずらした位置になる
+        return CD3DX12_CPU_DESCRIPTOR_HANDLE(
+            m_rtvHeap->GetCPUDescriptorHandleForHeapStart(),
+            static_cast<INT>(index),
+            m_rtvDescriptorSize);
+    }
+
     void SwapChain::CreateRenderTargetViews(ID3D12Device* device)
     {
         // 棚の先頭の位置から始め、1枚ごとに1枠ずつずらして RTV を置いていく

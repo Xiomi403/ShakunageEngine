@@ -70,21 +70,32 @@ namespace Shakunage
 
     void GraphicsDevice::WaitForGpu()
     {
+        // 今までの仕事の終わりに番号を書いてもらい、その番号が届くまで待つ
+        WaitForFenceValue(Signal());
+    }
+
+    std::uint64_t GraphicsDevice::Signal()
+    {
         // 番号を1つ進め、キューに積んだ仕事がすべて終わったら、その番号を目印に書いてもらう
         ++m_fenceValue;
         ThrowIfFailed(
             m_commandQueue->Signal(m_fence.Get(), m_fenceValue),
             "フェンスへの合図");
 
+        return m_fenceValue;
+    }
+
+    void GraphicsDevice::WaitForFenceValue(std::uint64_t fenceValue)
+    {
         // もう番号が届いていれば、待たずに戻る
-        if (m_fence->GetCompletedValue() >= m_fenceValue)
+        if (m_fence->GetCompletedValue() >= fenceValue)
         {
             return;
         }
 
         // 番号が届いたら合図を鳴らしてもらうよう頼み、鳴るまで CPU を眠らせる
         ThrowIfFailed(
-            m_fence->SetEventOnCompletion(m_fenceValue, m_fenceEvent),
+            m_fence->SetEventOnCompletion(fenceValue, m_fenceEvent),
             "フェンスの待ち合わせ");
         WaitForSingleObject(m_fenceEvent, INFINITE);
     }
