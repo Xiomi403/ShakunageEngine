@@ -1,44 +1,14 @@
 ﻿#include "Core/Application.h"
 #include "Core/Log.h"
 
-#include <array>
-#include <cmath>
-#include <numbers>
 #include <string>
 
 namespace Shakunage
 {
-    namespace
-    {
-        // sin の波は -1〜1 を行き来するので、半分の幅にして真ん中を 0.5 にずらすと 0〜1 の色の値になる
-        constexpr double kColorCenter = 0.5;
-        constexpr double kColorAmplitude = 0.5;
-
-        // 赤・緑・青の波を円の3分の1ずつずらし、順番に明るくなるようにする
-        constexpr double kColorPhaseStep = std::numbers::pi * 2.0 / 3.0;
-
-        // 背景は透けさせないので、透明度は常に最大にする
-        constexpr float kOpaqueAlpha = 1.0f;
-
-        // 単元2-3の確認用に、起動からの時間に合わせて背景色をゆっくり一周させる
-        // 単元3-1でカラーピッカーの色に置き換える
-        std::array<float, 4> CalculateBackgroundColor(double totalTime)
-        {
-            const double red = kColorCenter + kColorAmplitude * std::sin(totalTime);
-            const double green = kColorCenter + kColorAmplitude * std::sin(totalTime + kColorPhaseStep);
-            const double blue = kColorCenter + kColorAmplitude * std::sin(totalTime + kColorPhaseStep * 2.0);
-
-            return {
-                static_cast<float>(red),
-                static_cast<float>(green),
-                static_cast<float>(blue),
-                kOpaqueAlpha };
-        }
-    }
-
     Application::Application()
         : m_window(m_config.m_title, m_config.m_width, m_config.m_height)
         , m_renderer(m_graphicsDevice, m_window.GetHandle(), m_config.m_backBufferCount)
+        , m_imGuiLayer(m_graphicsDevice, m_window.GetHandle(), m_config.m_backBufferCount)
     {
         Log::Info("Application を作成");
     }
@@ -67,6 +37,16 @@ namespace Shakunage
             + " フレーム／"
             + std::to_string(m_time.GetTotalTime())
             + " 秒）");
+    }
+
+    void Application::OnImGui()
+    {
+        // エンジンだけのときは、パネルを何も組まない
+    }
+
+    AppConfig& Application::GetConfig()
+    {
+        return m_config;
     }
 
     bool Application::ProcessMessages()
@@ -115,7 +95,12 @@ namespace Shakunage
             m_window.ResetResized();
         }
 
+        // UI を組む。何を組むかは、子のクラスが書き換えた OnImGui が決める
+        m_imGuiLayer.BeginFrame();
+        OnImGui();
+        m_imGuiLayer.EndFrame();
+
         // 描画は1フレームの最後に行う
-        m_renderer.Render(CalculateBackgroundColor(m_time.GetTotalTime()), m_config.m_vsync);
+        m_renderer.Render(m_config.m_clearColor, m_config.m_vsync, m_imGuiLayer);
     }
 }

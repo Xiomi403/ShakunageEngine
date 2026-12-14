@@ -3,6 +3,10 @@
 
 #include <stdexcept>
 
+// ImGui の Win32 のつなぎが用意している、知らせを受け取る関数
+// ヘッダには Windows.h に頼らないよう書かれていないので、ここで宣言する
+extern LRESULT ImGui_ImplWin32_WndProcHandler(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
+
 namespace Shakunage
 {
     namespace
@@ -124,6 +128,13 @@ namespace Shakunage
 
     LRESULT CALLBACK Window::WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     {
+        // マウス・キーボードの知らせを先に ImGui に渡す
+        // ImGui が使い切った知らせは、ここで終える
+        if (ImGui_ImplWin32_WndProcHandler(hwnd, message, wParam, lParam))
+        {
+            return TRUE;
+        }
+
         // 作られたときの最初の知らせで、CreateWindowExW に渡した Window の住所をウィンドウに覚えさせる
         if (message == WM_NCCREATE)
         {

@@ -7,4 +7,8 @@ namespace Shakunage
     // エンジンが求める DX12 の機能レベルの下限
     // GPU 選びとデバイス作成の両方で使うので、ここ1か所で決める
     inline constexpr D3D_FEATURE_LEVEL kMinFeatureLevel = D3D_FEATURE_LEVEL_11_0;
+
+    // 画面の色の形式。赤・緑・青・透明度を 8 ビットずつ、0〜1 の値として持つ
+    // スワップチェーンと ImGui の描画の両方で使うので、ここ1か所で決める
+    inline constexpr DXGI_FORMAT kBackBufferFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
 }

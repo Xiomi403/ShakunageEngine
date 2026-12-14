@@ -399,3 +399,6 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# Dear ImGui が保存するパネルの配置（人ごとに違うので入れない）
+imgui.ini

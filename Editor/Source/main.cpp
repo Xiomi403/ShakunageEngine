@@ -1,4 +1,4 @@
-﻿#include "Core/Application.h"
+﻿#include "EditorApplication.h"
 #include "Core/Log.h"
 
 int main()
@@ -7,10 +7,10 @@ int main()
     Shakunage::Log::Initialize();
     Shakunage::Log::Info("ShakunageEngine 起動");
 
-    // アプリケーションを作ってゲームループを回す
+    // エディタを作ってゲームループを回す
     // ブロックを抜けた時点で片付けが終わるので、終了のログより先に破棄のログが出る
     {
-        Shakunage::Application app;
+        Shakunage::EditorApplication app;
         app.Run();
     }
 

@@ -12,6 +12,7 @@
 namespace Shakunage
 {
     class GraphicsDevice;
+    class ImGuiLayer;
 
     // 毎フレームの描画の流れをまとめるクラス
     // GPU に渡す描く仕事を書き込み、画面を塗って表に出す
@@ -27,8 +28,8 @@ namespace Shakunage
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
-        // 画面を clearColor で塗り、表に出す
-        void Render(const std::array<float, 4>& clearColor, bool vsync);
+        // 画面を clearColor で塗り、その上に imGuiLayer が締めた UI を描いて、表に出す
+        void Render(const std::array<float, 4>& clearColor, bool vsync, const ImGuiLayer& imGuiLayer);
 
         // 画面の大きさを width × height に合わせて作り直す
         void Resize(UINT width, UINT height);

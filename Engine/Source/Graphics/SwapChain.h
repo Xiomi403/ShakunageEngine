@@ -9,6 +9,8 @@
 #endif
 #include <Windows.h>
 
+#include "Graphics/GraphicsConstants.h"
+
 #include <directx/d3d12.h>
 #include <dxgi1_6.h>
 #include <wrl/client.h>
@@ -49,9 +51,6 @@ namespace Shakunage
     private:
         // バックバッファごとに、描き込み先を指す RTV を作る
         void CreateRenderTargetViews(ID3D12Device* device);
-
-        // 画面の色の形式。赤・緑・青・透明度を 8 ビットずつ、0〜1 の値として持つ
-        static constexpr DXGI_FORMAT kBackBufferFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
 
         // VSync を切ったときに、画面の書き換えを待たずに出せる環境かどうか
         bool m_isTearingSupported = false;

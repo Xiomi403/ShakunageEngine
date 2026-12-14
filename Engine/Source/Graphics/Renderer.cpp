@@ -2,6 +2,7 @@
 #include "Core/Log.h"
 #include "Graphics/DxHelper.h"
 #include "Graphics/GraphicsDevice.h"
+#include "UI/ImGuiLayer.h"
 
 #include <directx/d3dx12.h>
 
@@ -24,7 +25,7 @@ namespace Shakunage
         Log::Info("Renderer を破棄");
     }
 
-    void Renderer::Render(const std::array<float, 4>& clearColor, bool vsync)
+    void Renderer::Render(const std::array<float, 4>& clearColor, bool vsync, const ImGuiLayer& imGuiLayer)
     {
         // 今のフレームで描く裏の画面の番号を聞く
         const UINT index = m_swapChain.GetCurrentBackBufferIndex();
@@ -41,9 +42,16 @@ namespace Shakunage
             m_commandList->Reset(allocator, nullptr),
             "コマンドリストのリセット");
 
-        // 表示用から描き込み用に切り替えてから塗り、表示用に戻す
+        // 表示用から描き込み用に切り替える
         TransitionBackBuffer(index, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
-        m_commandList->ClearRenderTargetView(m_swapChain.GetRtvHandle(index), clearColor.data(), 0, nullptr);
+
+        // 描き込み先をこのバックバッファに決め、背景を塗ってから、その上に UI を描く
+        const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_swapChain.GetRtvHandle(index);
+        m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
+        m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
+        imGuiLayer.Draw(m_commandList.Get());
+
+        // 表示用に戻す
         TransitionBackBuffer(index, D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
 
         ExecuteCommandList();
