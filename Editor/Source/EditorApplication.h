@@ -1,6 +1,9 @@
 ﻿#pragma once
 
 #include "Core/Application.h"
+#include "Panels/ConsolePanel.h"
+#include "Panels/SettingsPanel.h"
+#include "Panels/StatsPanel.h"
 
 namespace Shakunage
 {
@@ -19,7 +22,9 @@ namespace Shakunage
         void OnImGui() override;
 
     private:
-        // ImGui の見本の窓を出しているか
-        bool m_isDemoWindowVisible = false;
+        // エディタのパネル。寿命がエディタと同じなので、直接持つ
+        SettingsPanel m_settingsPanel;
+        StatsPanel m_statsPanel;
+        ConsolePanel m_consolePanel;
     };
 }

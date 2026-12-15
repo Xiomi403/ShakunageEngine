@@ -84,9 +84,15 @@
   <ItemGroup>
     <ClCompile Include="Source\EditorApplication.cpp" />
     <ClCompile Include="Source\main.cpp" />
+    <ClCompile Include="Source\Panels\ConsolePanel.cpp" />
+    <ClCompile Include="Source\Panels\SettingsPanel.cpp" />
+    <ClCompile Include="Source\Panels\StatsPanel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\EditorApplication.h" />
+    <ClInclude Include="Source\Panels\ConsolePanel.h" />
+    <ClInclude Include="Source\Panels\SettingsPanel.h" />
+    <ClInclude Include="Source\Panels\StatsPanel.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Engine\Engine.vcxproj">

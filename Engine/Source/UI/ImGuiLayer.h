@@ -12,6 +12,7 @@
 #include <directx/d3d12.h>
 #include <wrl/client.h>
 
+#include <string>
 #include <vector>
 
 struct ImGui_ImplDX12_InitInfo;
@@ -25,9 +26,14 @@ namespace Shakunage
     class ImGuiLayer
     {
     public:
-        // hwnd のウィンドウと device で ImGui を使えるようにする
+        // hwnd のウィンドウと device で ImGui を使えるようにし、パネルの文字に使うフォントを読み込む
         // device は持ち主の Application が片付けるまで覚えておき、片付ける前の待ちに使う
-        ImGuiLayer(GraphicsDevice& device, HWND hwnd, UINT bufferCount);
+        ImGuiLayer(
+            GraphicsDevice& device,
+            HWND hwnd,
+            UINT bufferCount,
+            const std::string& fontPath,
+            float fontSize);
         // GPU の仕事が終わるのを待ってから ImGui を片付ける
         ~ImGuiLayer();
 
@@ -44,6 +50,9 @@ namespace Shakunage
         void Draw(ID3D12GraphicsCommandList* commandList) const;
 
     private:
+        // fontPath のフォントを読み込み、パネルの文字に使う。見つからなければ ImGui の最初の文字のまま続ける
+        void LoadFont(const std::string& fontPath, float fontSize);
+
         // ImGui が文字の画像などを置くための、シェーダーから見えるディスクリプタヒープを作る
         void CreateSrvHeap(ID3D12Device* device);
 

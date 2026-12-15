@@ -4,6 +4,9 @@
     <Filter Include="Source">
       <UniqueIdentifier>{3C5D7E9F-2A4B-4C6D-8E0F-1A2B3C4D5E6F}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Source\Panels">
+      <UniqueIdentifier>{7E2A4C6B-9D1F-4B3E-A5C7-8F0D2B4E6A13}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\EditorApplication.cpp">
@@ -12,10 +15,28 @@
     <ClCompile Include="Source\main.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Panels\ConsolePanel.cpp">
+      <Filter>Source\Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Panels\SettingsPanel.cpp">
+      <Filter>Source\Panels</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Panels\StatsPanel.cpp">
+      <Filter>Source\Panels</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\EditorApplication.h">
       <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Panels\ConsolePanel.h">
+      <Filter>Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Panels\SettingsPanel.h">
+      <Filter>Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Panels\StatsPanel.h">
+      <Filter>Source\Panels</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

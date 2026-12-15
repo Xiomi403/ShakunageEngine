@@ -31,6 +31,9 @@ namespace Shakunage
         // 設定を返す。子のクラスがパネルから値を変えるときに使う
         AppConfig& GetConfig();
 
+        // 時間を返す。子のクラスは見るだけで、時間を進めることはできない
+        const Time& GetTime() const;
+
     private:
         // 届いている知らせをすべて処理する。終了の知らせが来たら false を返す
         bool ProcessMessages();

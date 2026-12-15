@@ -8,7 +8,12 @@ namespace Shakunage
     Application::Application()
         : m_window(m_config.m_title, m_config.m_width, m_config.m_height)
         , m_renderer(m_graphicsDevice, m_window.GetHandle(), m_config.m_backBufferCount)
-        , m_imGuiLayer(m_graphicsDevice, m_window.GetHandle(), m_config.m_backBufferCount)
+        , m_imGuiLayer(
+            m_graphicsDevice,
+            m_window.GetHandle(),
+            m_config.m_backBufferCount,
+            m_config.m_fontPath,
+            m_config.m_fontSize)
     {
         Log::Info("Application を作成");
     }
@@ -47,6 +52,11 @@ namespace Shakunage
     AppConfig& Application::GetConfig()
     {
         return m_config;
+    }
+
+    const Time& Application::GetTime() const
+    {
+        return m_time;
     }
 
     bool Application::ProcessMessages()

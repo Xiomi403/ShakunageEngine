@@ -20,6 +20,10 @@ namespace Shakunage
         // 画面を塗る色。赤・緑・青・透明度を 0〜1 で持つ。最初は Unity のカメラに近い青にする
         std::array<float, 4> m_clearColor = { 0.19f, 0.30f, 0.47f, 1.0f };
 
+        // パネルの文字に使うフォントの場所と大きさ。日本語を出すため、Windows に入っているメイリオを使う
+        std::string m_fontPath = "C:\\Windows\\Fonts\\meiryo.ttc";
+        float m_fontSize = 18.0f;
+
         // 裏で描く画面の枚数
         unsigned int m_backBufferCount = 2;
     };

@@ -9,12 +9,19 @@
 #include <imgui_impl_dx12.h>
 #include <imgui_impl_win32.h>
 
+#include <filesystem>
+#include <format>
 #include <stdexcept>
 #include <string>
 
 namespace Shakunage
 {
-    ImGuiLayer::ImGuiLayer(GraphicsDevice& device, HWND hwnd, UINT bufferCount)
+    ImGuiLayer::ImGuiLayer(
+        GraphicsDevice& device,
+        HWND hwnd,
+        UINT bufferCount,
+        const std::string& fontPath,
+        float fontSize)
         : m_graphicsDevice(device)
     {
         // ImGui 本体を作り、キーボードでの操作とパネルのドッキングを使えるようにする
@@ -24,6 +31,8 @@ namespace Shakunage
         io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
         io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
         ImGui::StyleColorsDark();
+
+        LoadFont(fontPath, fontSize);
 
         // マウス・キーボードの知らせと窓の大きさを、Win32 から ImGui へつなぐ
         if (!ImGui_ImplWin32_Init(hwnd))
@@ -92,6 +101,27 @@ namespace Shakunage
         commandList->SetDescriptorHeaps(1, heaps);
 
         ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
+    }
+
+    void ImGuiLayer::LoadFont(const std::string& fontPath, float fontSize)
+    {
+        // ファイルが無いと ImGui の中で止まってしまうので、先に確かめる
+        if (!std::filesystem::exists(fontPath))
+        {
+            Log::Warning("フォントが見つからないので、ImGui の最初の文字を使う（" + fontPath + "）");
+            return;
+        }
+
+        // 最初に足したフォントが、パネルの文字に使われる
+        // この版の ImGui は使う文字をその場で作るので、日本語の文字の範囲を指定しなくてよい
+        ImFont* const font = ImGui::GetIO().Fonts->AddFontFromFileTTF(fontPath.c_str(), fontSize);
+        if (font == nullptr)
+        {
+            Log::Warning("フォントを読み込めないので、ImGui の最初の文字を使う（" + fontPath + "）");
+            return;
+        }
+
+        Log::Info(std::format("フォントを読み込み（{}、{} px）", fontPath, fontSize));
     }
 
     void ImGuiLayer::CreateSrvHeap(ID3D12Device* device)
