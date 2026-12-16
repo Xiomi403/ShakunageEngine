@@ -87,6 +87,10 @@
     <ClCompile Include="Source\Graphics\SwapChain.cpp" />
     <ClCompile Include="Source\Graphics\Renderer.cpp" />
     <ClCompile Include="Source\UI\ImGuiLayer.cpp" />
+    <ClCompile Include="Source\Core\PathUtil.cpp" />
+    <ClCompile Include="Source\Graphics\Shader.cpp" />
+    <ClCompile Include="Source\Graphics\PipelineState.cpp" />
+    <ClCompile Include="Source\Graphics\VertexBuffer.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui.cpp">
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <SDLCheck>false</SDLCheck>
@@ -132,6 +136,11 @@
     <ClInclude Include="Source\Graphics\SwapChain.h" />
     <ClInclude Include="Source\Graphics\Renderer.h" />
     <ClInclude Include="Source\UI\ImGuiLayer.h" />
+    <ClInclude Include="Source\Core\PathUtil.h" />
+    <ClInclude Include="Source\Graphics\Shader.h" />
+    <ClInclude Include="Source\Graphics\PipelineState.h" />
+    <ClInclude Include="Source\Graphics\Vertex.h" />
+    <ClInclude Include="Source\Graphics\VertexBuffer.h" />
     <ClInclude Include="..\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui_internal.h" />
@@ -140,6 +149,11 @@
     <ClInclude Include="..\ThirdParty\imgui\imstb_truetype.h" />
     <ClInclude Include="..\ThirdParty\imgui\backends\imgui_impl_dx12.h" />
     <ClInclude Include="..\ThirdParty\imgui\backends\imgui_impl_win32.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="Shaders\Triangle.hlsl">
+      <DestinationFolders>$(OutDir)Shaders</DestinationFolders>
+    </CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

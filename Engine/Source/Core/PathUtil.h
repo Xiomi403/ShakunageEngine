@@ -1,0 +1,13 @@
+﻿#pragma once
+
+#include <filesystem>
+
+namespace Shakunage
+{
+    // 実行している exe が置かれているフォルダを返す
+    std::filesystem::path GetExecutableDirectory();
+
+    // シェーダーのファイルを置くフォルダを返す
+    // ビルドのときに Engine/Shaders の中身を、exe の横の Shaders へ写している
+    std::filesystem::path GetShaderDirectory();
+}

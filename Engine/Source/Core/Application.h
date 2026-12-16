@@ -5,7 +5,11 @@
 #include "Core/Window.h"
 #include "Graphics/GraphicsDevice.h"
 #include "Graphics/Renderer.h"
+#include "Graphics/Vertex.h"
 #include "UI/ImGuiLayer.h"
+
+#include <array>
+#include <span>
 
 namespace Shakunage
 {
@@ -34,6 +38,9 @@ namespace Shakunage
         // 時間を返す。子のクラスは見るだけで、時間を進めることはできない
         const Time& GetTime() const;
 
+        // 三角形の頂点を返す。子のクラスがパネルから位置を変えるときに使う
+        std::span<Vertex> GetTriangleVertices();
+
     private:
         // 届いている知らせをすべて処理する。終了の知らせが来たら false を返す
         bool ProcessMessages();
@@ -43,10 +50,16 @@ namespace Shakunage
 
         // メンバは宣言した順に作られ、逆の順に片付けられる
         // 設定は、ほかのメンバを作るときに読むので一番先に置く
+        // 三角形の頂点も、ほかのメンバに頼らない値なので設定の次に置く。7-1 で GameObject に移すまでの仮の置き場
         // Renderer はウィンドウとデバイスを使って作るので、その後に置く
         // ImGui はウィンドウとデバイスを使って作る。片付ける前に自分で GPU を待つので、Renderer の後でよい
         // Time は作られた瞬間から測り始めるので、最初のデルタタイムに準備の時間が混ざらないよう最後に置く
         AppConfig m_config;
+        std::array<Vertex, 3> m_triangleVertices = {
+            Vertex{ { 0.0f, 0.5f, 0.0f } },
+            Vertex{ { 0.5f, -0.5f, 0.0f } },
+            Vertex{ { -0.5f, -0.5f, 0.0f } }
+        };
         Window m_window;
         GraphicsDevice m_graphicsDevice;
         Renderer m_renderer;

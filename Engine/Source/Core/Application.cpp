@@ -59,6 +59,11 @@ namespace Shakunage
         return m_time;
     }
 
+    std::span<Vertex> Application::GetTriangleVertices()
+    {
+        return m_triangleVertices;
+    }
+
     bool Application::ProcessMessages()
     {
         MSG message{};
@@ -111,6 +116,6 @@ namespace Shakunage
         m_imGuiLayer.EndFrame();
 
         // 描画は1フレームの最後に行う
-        m_renderer.Render(m_config.m_clearColor, m_config.m_vsync, m_imGuiLayer);
+        m_renderer.Render(m_config.m_clearColor, m_config.m_vsync, m_triangleVertices, m_imGuiLayer);
     }
 }

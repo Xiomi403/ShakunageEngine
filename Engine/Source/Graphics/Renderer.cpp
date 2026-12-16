@@ -1,5 +1,6 @@
 ﻿#include "Graphics/Renderer.h"
 #include "Core/Log.h"
+#include "Core/PathUtil.h"
 #include "Graphics/DxHelper.h"
 #include "Graphics/GraphicsDevice.h"
 #include "UI/ImGuiLayer.h"
@@ -8,9 +9,26 @@
 
 namespace Shakunage
 {
+    namespace
+    {
+        // 三角形を塗るシェーダーのファイルと、それぞれのシェーダーが始まる関数・種類
+        constexpr const wchar_t* kTriangleShaderFileName = L"Triangle.hlsl";
+        constexpr const char* kVertexShaderEntryPoint = "VSMain";
+        constexpr const char* kVertexShaderTarget = "vs_5_1";
+        constexpr const char* kPixelShaderEntryPoint = "PSMain";
+        constexpr const char* kPixelShaderTarget = "ps_5_1";
+
+        // 1回に描ける頂点の数。今は三角形1つ分
+        constexpr UINT kMaxVertexCount = 3;
+    }
+
     Renderer::Renderer(GraphicsDevice& device, HWND hwnd, UINT bufferCount)
         : m_graphicsDevice(device)
         , m_swapChain(device, hwnd, bufferCount)
+        , m_vertexShader(GetShaderDirectory() / kTriangleShaderFileName, kVertexShaderEntryPoint, kVertexShaderTarget)
+        , m_pixelShader(GetShaderDirectory() / kTriangleShaderFileName, kPixelShaderEntryPoint, kPixelShaderTarget)
+        , m_pipelineState(device.GetDevice(), m_vertexShader, m_pixelShader)
+        , m_vertexBuffer(device.GetDevice(), kMaxVertexCount, bufferCount)
     {
         CreateCommandObjects(bufferCount);
 
@@ -25,7 +43,11 @@ namespace Shakunage
         Log::Info("Renderer を破棄");
     }
 
-    void Renderer::Render(const std::array<float, 4>& clearColor, bool vsync, const ImGuiLayer& imGuiLayer)
+    void Renderer::Render(
+        const std::array<float, 4>& clearColor,
+        bool vsync,
+        std::span<const Vertex> vertices,
+        const ImGuiLayer& imGuiLayer)
     {
         // 今のフレームで描く裏の画面の番号を聞く
         const UINT index = m_swapChain.GetCurrentBackBufferIndex();
@@ -45,10 +67,22 @@ namespace Shakunage
         // 表示用から描き込み用に切り替える
         TransitionBackBuffer(index, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
-        // 描き込み先をこのバックバッファに決め、背景を塗ってから、その上に UI を描く
+        // 描き込み先をこのバックバッファに決め、背景を塗る
         const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_swapChain.GetRtvHandle(index);
         m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
         m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
+
+        // 三角形を描く設定と、描く範囲を決める
+        m_pipelineState.Apply(m_commandList.Get());
+        SetViewportToBackBuffer(index);
+
+        // 今のフレームの場所に頂点を写して頂点バッファとして渡し、頂点3つずつを三角形として描く
+        m_vertexBuffer.Upload(index, vertices);
+        m_vertexBuffer.Bind(index, m_commandList.Get());
+        m_commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+        m_commandList->DrawInstanced(static_cast<UINT>(vertices.size()), 1, 0, 0);
+
+        // 後から描いた物が上に重なるので、UI は最後に描く
         imGuiLayer.Draw(m_commandList.Get());
 
         // 表示用に戻す
@@ -111,6 +145,25 @@ namespace Shakunage
             before,
             after);
         m_commandList->ResourceBarrier(1, &barrier);
+    }
+
+    void Renderer::SetViewportToBackBuffer(UINT index)
+    {
+        // 描く範囲を、バックバッファ全体にする
+        // バックバッファの大きさから求めるので、窓の大きさが変わっても合わせられる
+        const D3D12_RESOURCE_DESC desc = m_swapChain.GetBackBuffer(index)->GetDesc();
+        const CD3DX12_VIEWPORT viewport(
+            0.0f,
+            0.0f,
+            static_cast<float>(desc.Width),
+            static_cast<float>(desc.Height));
+        const CD3DX12_RECT scissorRect(
+            0,
+            0,
+            static_cast<LONG>(desc.Width),
+            static_cast<LONG>(desc.Height));
+        m_commandList->RSSetViewports(1, &viewport);
+        m_commandList->RSSetScissorRects(1, &scissorRect);
     }
 
     void Renderer::ExecuteCommandList()

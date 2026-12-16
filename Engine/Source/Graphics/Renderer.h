@@ -1,12 +1,17 @@
 ﻿#pragma once
 
+#include "Graphics/PipelineState.h"
+#include "Graphics/Shader.h"
 #include "Graphics/SwapChain.h"
+#include "Graphics/Vertex.h"
+#include "Graphics/VertexBuffer.h"
 
 #include <directx/d3d12.h>
 #include <wrl/client.h>
 
 #include <array>
 #include <cstdint>
+#include <span>
 #include <vector>
 
 namespace Shakunage
@@ -28,8 +33,12 @@ namespace Shakunage
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
-        // 画面を clearColor で塗り、その上に imGuiLayer が締めた UI を描いて、表に出す
-        void Render(const std::array<float, 4>& clearColor, bool vsync, const ImGuiLayer& imGuiLayer);
+        // 画面を clearColor で塗り、vertices の三角形を描き、その上に imGuiLayer が締めた UI を描いて、表に出す
+        void Render(
+            const std::array<float, 4>& clearColor,
+            bool vsync,
+            std::span<const Vertex> vertices,
+            const ImGuiLayer& imGuiLayer);
 
         // 画面の大きさを width × height に合わせて作り直す
         void Resize(UINT width, UINT height);
@@ -39,6 +48,8 @@ namespace Shakunage
         void CreateCommandObjects(UINT bufferCount);
         // index 番のバックバッファの使い道を before から after に切り替える命令を書き込む
         void TransitionBackBuffer(UINT index, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
+        // 描く範囲を、index 番のバックバッファ全体に合わせる命令を書き込む
+        void SetViewportToBackBuffer(UINT index);
         // 書き込んだ命令を締めて、GPU に渡す
         void ExecuteCommandList();
 
@@ -55,5 +66,13 @@ namespace Shakunage
         Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> m_commandList;
         // バックバッファごとに、最後に頼んだ仕事のフェンスの番号
         std::vector<std::uint64_t> m_frameFenceValues;
+
+        // 三角形を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
+        Shader m_vertexShader;
+        Shader m_pixelShader;
+        // シェーダーと塗り方を固めた設定
+        PipelineState m_pipelineState;
+        // 描く頂点を GPU へ写す場所
+        VertexBuffer m_vertexBuffer;
     };
 }
