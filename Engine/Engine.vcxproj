@@ -91,6 +91,8 @@
     <ClCompile Include="Source\Graphics\Shader.cpp" />
     <ClCompile Include="Source\Graphics\PipelineState.cpp" />
     <ClCompile Include="Source\Graphics\VertexBuffer.cpp" />
+    <ClCompile Include="Source\Graphics\IndexBuffer.cpp" />
+    <ClCompile Include="Source\Graphics\ConstantBuffer.cpp" />
     <ClCompile Include="..\ThirdParty\imgui\imgui.cpp">
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <SDLCheck>false</SDLCheck>
@@ -141,6 +143,9 @@
     <ClInclude Include="Source\Graphics\PipelineState.h" />
     <ClInclude Include="Source\Graphics\Vertex.h" />
     <ClInclude Include="Source\Graphics\VertexBuffer.h" />
+    <ClInclude Include="Source\Graphics\IndexBuffer.h" />
+    <ClInclude Include="Source\Graphics\ConstantBuffer.h" />
+    <ClInclude Include="Source\Graphics\ShaderConstants.h" />
     <ClInclude Include="..\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui_internal.h" />
@@ -151,7 +156,7 @@
     <ClInclude Include="..\ThirdParty\imgui\backends\imgui_impl_win32.h" />
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="Shaders\Triangle.hlsl">
+    <CopyFileToFolders Include="Shaders\Basic.hlsl">
       <DestinationFolders>$(OutDir)Shaders</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>

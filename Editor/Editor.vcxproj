@@ -87,14 +87,14 @@
     <ClCompile Include="Source\Panels\ConsolePanel.cpp" />
     <ClCompile Include="Source\Panels\SettingsPanel.cpp" />
     <ClCompile Include="Source\Panels\StatsPanel.cpp" />
-    <ClCompile Include="Source\Panels\TrianglePanel.cpp" />
+    <ClCompile Include="Source\Panels\QuadPanel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\EditorApplication.h" />
     <ClInclude Include="Source\Panels\ConsolePanel.h" />
     <ClInclude Include="Source\Panels\SettingsPanel.h" />
     <ClInclude Include="Source\Panels\StatsPanel.h" />
-    <ClInclude Include="Source\Panels\TrianglePanel.h" />
+    <ClInclude Include="Source\Panels\QuadPanel.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Engine\Engine.vcxproj">

@@ -1,7 +1,10 @@
 ﻿#pragma once
 
+#include "Graphics/ConstantBuffer.h"
+#include "Graphics/IndexBuffer.h"
 #include "Graphics/PipelineState.h"
 #include "Graphics/Shader.h"
+#include "Graphics/ShaderConstants.h"
 #include "Graphics/SwapChain.h"
 #include "Graphics/Vertex.h"
 #include "Graphics/VertexBuffer.h"
@@ -33,11 +36,14 @@ namespace Shakunage
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
-        // 画面を clearColor で塗り、vertices の三角形を描き、その上に imGuiLayer が締めた UI を描いて、表に出す
+        // 画面を clearColor で塗り、vertices を indices の順に結んだ三角形を objectConstants の値で描き、
+        // その上に imGuiLayer が締めた UI を描いて、表に出す
         void Render(
             const std::array<float, 4>& clearColor,
             bool vsync,
             std::span<const Vertex> vertices,
+            std::span<const std::uint16_t> indices,
+            const ObjectConstants& objectConstants,
             const ImGuiLayer& imGuiLayer);
 
         // 画面の大きさを width × height に合わせて作り直す
@@ -67,12 +73,16 @@ namespace Shakunage
         // バックバッファごとに、最後に頼んだ仕事のフェンスの番号
         std::vector<std::uint64_t> m_frameFenceValues;
 
-        // 三角形を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
+        // 四角形を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
         Shader m_vertexShader;
         Shader m_pixelShader;
         // シェーダーと塗り方を固めた設定
         PipelineState m_pipelineState;
         // 描く頂点を GPU へ写す場所
         VertexBuffer m_vertexBuffer;
+        // 頂点を使う順番を GPU へ写す場所
+        IndexBuffer m_indexBuffer;
+        // 物ごとの値を GPU へ写す場所
+        ConstantBuffer m_constantBuffer;
     };
 }

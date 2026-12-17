@@ -12,7 +12,7 @@ namespace Shakunage
     class PipelineState
     {
     public:
-        // vertexShader と pixelShader を使い、Vertex の並びの頂点で三角形を塗る設定を作る
+        // vertexShader と pixelShader を使い、Vertex の位置と色で三角形を塗る設定を作る
         PipelineState(ID3D12Device* device, const Shader& vertexShader, const Shader& pixelShader);
 
         PipelineState(const PipelineState&) = delete;
@@ -22,7 +22,7 @@ namespace Shakunage
         void Apply(ID3D12GraphicsCommandList* commandList) const;
 
     private:
-        // シェーダーに何も渡さない、空のルートシグネチャを作る
+        // 物ごとの値を入れた定数バッファを、頂点シェーダーに渡すルートシグネチャを作る
         void CreateRootSignature(ID3D12Device* device);
         // シェーダー・頂点の形・塗り方を決めて PSO を作る
         void CreatePipelineState(ID3D12Device* device, const Shader& vertexShader, const Shader& pixelShader);

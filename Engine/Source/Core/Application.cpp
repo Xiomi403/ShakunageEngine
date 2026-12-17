@@ -59,9 +59,14 @@ namespace Shakunage
         return m_time;
     }
 
-    std::span<Vertex> Application::GetTriangleVertices()
+    std::span<Vertex> Application::GetQuadVertices()
     {
-        return m_triangleVertices;
+        return m_quadVertices;
+    }
+
+    DirectX::XMFLOAT2& Application::GetQuadOffset()
+    {
+        return m_quadOffset;
     }
 
     bool Application::ProcessMessages()
@@ -116,6 +121,14 @@ namespace Shakunage
         m_imGuiLayer.EndFrame();
 
         // 描画は1フレームの最後に行う
-        m_renderer.Render(m_config.m_clearColor, m_config.m_vsync, m_triangleVertices, m_imGuiLayer);
+        // 移動量は、定数バッファに入れる形にまとめて渡す
+        const ObjectConstants objectConstants{ m_quadOffset };
+        m_renderer.Render(
+            m_config.m_clearColor,
+            m_config.m_vsync,
+            m_quadVertices,
+            kQuadIndices,
+            objectConstants,
+            m_imGuiLayer);
     }
 }

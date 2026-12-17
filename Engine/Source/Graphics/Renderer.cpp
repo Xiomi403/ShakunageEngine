@@ -2,6 +2,7 @@
 #include "Core/Log.h"
 #include "Core/PathUtil.h"
 #include "Graphics/DxHelper.h"
+#include "Graphics/GraphicsConstants.h"
 #include "Graphics/GraphicsDevice.h"
 #include "UI/ImGuiLayer.h"
 
@@ -11,24 +12,28 @@ namespace Shakunage
 {
     namespace
     {
-        // 三角形を塗るシェーダーのファイルと、それぞれのシェーダーが始まる関数・種類
-        constexpr const wchar_t* kTriangleShaderFileName = L"Triangle.hlsl";
+        // 頂点の色で塗るシェーダーのファイルと、それぞれのシェーダーが始まる関数・種類
+        constexpr const wchar_t* kBasicShaderFileName = L"Basic.hlsl";
         constexpr const char* kVertexShaderEntryPoint = "VSMain";
         constexpr const char* kVertexShaderTarget = "vs_5_1";
         constexpr const char* kPixelShaderEntryPoint = "PSMain";
         constexpr const char* kPixelShaderTarget = "ps_5_1";
 
-        // 1回に描ける頂点の数。今は三角形1つ分
-        constexpr UINT kMaxVertexCount = 3;
+        // 1回に描ける頂点の数。今は四角形1つ分
+        constexpr UINT kMaxVertexCount = 4;
+        // 1回に描けるインデックスの数。四角形1つ分で、三角形2つ × 頂点3つ
+        constexpr UINT kMaxIndexCount = 6;
     }
 
     Renderer::Renderer(GraphicsDevice& device, HWND hwnd, UINT bufferCount)
         : m_graphicsDevice(device)
         , m_swapChain(device, hwnd, bufferCount)
-        , m_vertexShader(GetShaderDirectory() / kTriangleShaderFileName, kVertexShaderEntryPoint, kVertexShaderTarget)
-        , m_pixelShader(GetShaderDirectory() / kTriangleShaderFileName, kPixelShaderEntryPoint, kPixelShaderTarget)
+        , m_vertexShader(GetShaderDirectory() / kBasicShaderFileName, kVertexShaderEntryPoint, kVertexShaderTarget)
+        , m_pixelShader(GetShaderDirectory() / kBasicShaderFileName, kPixelShaderEntryPoint, kPixelShaderTarget)
         , m_pipelineState(device.GetDevice(), m_vertexShader, m_pixelShader)
         , m_vertexBuffer(device.GetDevice(), kMaxVertexCount, bufferCount)
+        , m_indexBuffer(device.GetDevice(), kMaxIndexCount, bufferCount)
+        , m_constantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(ObjectConstants)), bufferCount)
     {
         CreateCommandObjects(bufferCount);
 
@@ -47,6 +52,8 @@ namespace Shakunage
         const std::array<float, 4>& clearColor,
         bool vsync,
         std::span<const Vertex> vertices,
+        std::span<const std::uint16_t> indices,
+        const ObjectConstants& objectConstants,
         const ImGuiLayer& imGuiLayer)
     {
         // 今のフレームで描く裏の画面の番号を聞く
@@ -72,15 +79,23 @@ namespace Shakunage
         m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
         m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
 
-        // 三角形を描く設定と、描く範囲を決める
+        // 四角形を描く設定と、描く範囲を決める
         m_pipelineState.Apply(m_commandList.Get());
         SetViewportToBackBuffer(index);
 
-        // 今のフレームの場所に頂点を写して頂点バッファとして渡し、頂点3つずつを三角形として描く
+        // 今のフレームの場所に、頂点・インデックス・物ごとの値を写す
         m_vertexBuffer.Upload(index, vertices);
+        m_indexBuffer.Upload(index, indices);
+        m_constantBuffer.Upload(index, objectConstants);
+
+        // 写した場所を、これから描くときに使う物として渡す
         m_vertexBuffer.Bind(index, m_commandList.Get());
+        m_indexBuffer.Bind(index, m_commandList.Get());
+        m_constantBuffer.Bind(index, m_commandList.Get(), kObjectConstantsRootParameterIndex);
+
+        // インデックスを3つずつ読み、その番号の頂点を結んだ三角形として描く
         m_commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-        m_commandList->DrawInstanced(static_cast<UINT>(vertices.size()), 1, 0, 0);
+        m_commandList->DrawIndexedInstanced(static_cast<UINT>(indices.size()), 1, 0, 0, 0);
 
         // 後から描いた物が上に重なるので、UI は最後に描く
         imGuiLayer.Draw(m_commandList.Get());

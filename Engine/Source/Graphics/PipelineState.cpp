@@ -16,8 +16,8 @@ namespace Shakunage
     namespace
     {
         // 頂点の中身の並び
-        // Vertex の m_position を、HLSL の VSMain の引数 POSITION に、3つの float として渡す
-        constexpr std::array<D3D12_INPUT_ELEMENT_DESC, 1> kInputElements = { {
+        // Vertex の m_position を HLSL の POSITION に3つの float として、m_color を COLOR に4つの float として渡す
+        constexpr std::array<D3D12_INPUT_ELEMENT_DESC, 2> kInputElements = { {
             {
                 "POSITION",
                 0,
@@ -27,7 +27,19 @@ namespace Shakunage
                 D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
                 0
             },
+            {
+                "COLOR",
+                0,
+                DXGI_FORMAT_R32G32B32A32_FLOAT,
+                0,
+                offsetof(Vertex, m_color),
+                D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
+                0
+            },
         } };
+
+        // 物ごとの値の定数バッファを、HLSL の何番の入れ物 b0 に渡すか
+        constexpr UINT kObjectConstantsShaderRegister = 0;
     }
 
     PipelineState::PipelineState(ID3D12Device* device, const Shader& vertexShader, const Shader& pixelShader)
@@ -46,10 +58,21 @@ namespace Shakunage
 
     void PipelineState::CreateRootSignature(ID3D12Device* device)
     {
-        // 今はシェーダーに渡す物が無いので、頂点の並びを使うことだけを伝える
-        // 4-2 で、毎フレーム変わる値を渡すときにここへ足す
+        // シェーダーに渡す物の一覧。今は、物ごとの値を入れた定数バッファ1つを、頂点シェーダーの b0 に渡す
+        std::array<CD3DX12_ROOT_PARAMETER, 1> parameters;
+        parameters[kObjectConstantsRootParameterIndex].InitAsConstantBufferView(
+            kObjectConstantsShaderRegister,
+            0,
+            D3D12_SHADER_VISIBILITY_VERTEX);
+
+        // 一覧と、頂点の並びを使うことを伝える
         CD3DX12_ROOT_SIGNATURE_DESC desc;
-        desc.Init(0, nullptr, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+        desc.Init(
+            static_cast<UINT>(parameters.size()),
+            parameters.data(),
+            0,
+            nullptr,
+            D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
         // 一覧を GPU に渡せる形に書き出す。間違いがあれば errors に理由が入る
         Microsoft::WRL::ComPtr<ID3DBlob> signature;

@@ -9,6 +9,7 @@
 #include "UI/ImGuiLayer.h"
 
 #include <array>
+#include <cstdint>
 #include <span>
 
 namespace Shakunage
@@ -38,8 +39,10 @@ namespace Shakunage
         // 時間を返す。子のクラスは見るだけで、時間を進めることはできない
         const Time& GetTime() const;
 
-        // 三角形の頂点を返す。子のクラスがパネルから位置を変えるときに使う
-        std::span<Vertex> GetTriangleVertices();
+        // 四角形の頂点を返す。子のクラスがパネルから位置や色を変えるときに使う
+        std::span<Vertex> GetQuadVertices();
+        // 四角形の移動量を返す。子のクラスがパネルから動かすときに使う
+        DirectX::XMFLOAT2& GetQuadOffset();
 
     private:
         // 届いている知らせをすべて処理する。終了の知らせが来たら false を返す
@@ -48,18 +51,24 @@ namespace Shakunage
         // 1フレーム分の仕事をする
         void Update();
 
+        // 四角形を三角形2つに分ける、頂点を使う順番。形が変わらないので定数にする
+        // 0, 1, 2 で右上の三角形、0, 2, 3 で左下の三角形
+        static constexpr std::array<std::uint16_t, 6> kQuadIndices = { 0, 1, 2, 0, 2, 3 };
+
         // メンバは宣言した順に作られ、逆の順に片付けられる
         // 設定は、ほかのメンバを作るときに読むので一番先に置く
-        // 三角形の頂点も、ほかのメンバに頼らない値なので設定の次に置く。7-1 で GameObject に移すまでの仮の置き場
+        // 四角形の頂点と移動量も、ほかのメンバに頼らない値なので設定の次に置く。7-1 で GameObject に移すまでの仮の置き場
         // Renderer はウィンドウとデバイスを使って作るので、その後に置く
         // ImGui はウィンドウとデバイスを使って作る。片付ける前に自分で GPU を待つので、Renderer の後でよい
         // Time は作られた瞬間から測り始めるので、最初のデルタタイムに準備の時間が混ざらないよう最後に置く
         AppConfig m_config;
-        std::array<Vertex, 3> m_triangleVertices = {
-            Vertex{ { 0.0f, 0.5f, 0.0f } },
-            Vertex{ { 0.5f, -0.5f, 0.0f } },
-            Vertex{ { -0.5f, -0.5f, 0.0f } }
+        std::array<Vertex, 4> m_quadVertices = {
+            Vertex{ { -0.5f, 0.5f, 0.0f }, { 1.0f, 0.0f, 0.0f, 1.0f } },
+            Vertex{ { 0.5f, 0.5f, 0.0f }, { 0.0f, 1.0f, 0.0f, 1.0f } },
+            Vertex{ { 0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } },
+            Vertex{ { -0.5f, -0.5f, 0.0f }, { 1.0f, 1.0f, 0.0f, 1.0f } }
         };
+        DirectX::XMFLOAT2 m_quadOffset = { 0.0f, 0.0f };
         Window m_window;
         GraphicsDevice m_graphicsDevice;
         Renderer m_renderer;

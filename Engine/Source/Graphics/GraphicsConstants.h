@@ -11,4 +11,8 @@ namespace Shakunage
     // 画面の色の形式。赤・緑・青・透明度を 8 ビットずつ、0〜1 の値として持つ
     // スワップチェーンと ImGui の描画の両方で使うので、ここ1か所で決める
     inline constexpr DXGI_FORMAT kBackBufferFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
+
+    // 移動量などの物ごとの値を入れた定数バッファが、ルートシグネチャの何番目にあるか
+    // ルートシグネチャを作る PipelineState と、値を渡す Renderer の両方で使うので、ここ1か所で決める
+    inline constexpr UINT kObjectConstantsRootParameterIndex = 0;
 }

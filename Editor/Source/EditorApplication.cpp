@@ -19,6 +19,6 @@ namespace Shakunage
         m_settingsPanel.Draw(GetConfig());
         m_statsPanel.Draw(GetTime(), GetConfig());
         m_consolePanel.Draw();
-        m_trianglePanel.Draw(GetTriangleVertices());
+        m_quadPanel.Draw(GetQuadVertices(), GetQuadOffset());
     }
 }
