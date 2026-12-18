@@ -1,6 +1,9 @@
 ﻿#include "Core/Application.h"
 #include "Core/Log.h"
 
+#include <DirectXMath.h>
+
+#include <cmath>
 #include <string>
 
 namespace Shakunage
@@ -64,9 +67,9 @@ namespace Shakunage
         return m_quadVertices;
     }
 
-    DirectX::XMFLOAT2& Application::GetQuadOffset()
+    QuadMotion& Application::GetQuadMotion()
     {
-        return m_quadOffset;
+        return m_quadMotion;
     }
 
     bool Application::ProcessMessages()
@@ -120,9 +123,15 @@ namespace Shakunage
         OnImGui();
         m_imGuiLayer.EndFrame();
 
+        // 四角形を動かす。時間を進めるのは持ち主の Application だけなので、デルタタイムを渡す
+        UpdateQuadMotion(m_time.GetDeltaTime());
+
         // 描画は1フレームの最後に行う
-        // 移動量は、定数バッファに入れる形にまとめて渡す
-        const ObjectConstants objectConstants{ m_quadOffset };
+        // 円の上の位置は、半径 × cos が横、半径 × sin が縦。それを円の中心に足して、今の位置にする
+        const float orbitX = m_quadMotion.m_orbitRadius * std::cos(m_quadMotion.m_orbitAngle);
+        const float orbitY = m_quadMotion.m_orbitRadius * std::sin(m_quadMotion.m_orbitAngle);
+        const DirectX::XMFLOAT2 position = { m_quadMotion.m_offset.x + orbitX, m_quadMotion.m_offset.y + orbitY };
+        const ObjectConstants objectConstants{ position, m_quadMotion.m_angle };
         m_renderer.Render(
             m_config.m_clearColor,
             m_config.m_vsync,
@@ -130,5 +139,17 @@ namespace Shakunage
             kQuadIndices,
             objectConstants,
             m_imGuiLayer);
+    }
+
+    void Application::UpdateQuadMotion(float deltaTime)
+    {
+        // 1秒に進む角度に、前のフレームからの秒数を掛けて足す
+        // こうすると、FPS が高くても低くても、1秒に回る量は同じになる
+        m_quadMotion.m_angle += m_quadMotion.m_spinSpeed * deltaTime;
+        m_quadMotion.m_orbitAngle += m_quadMotion.m_orbitSpeed * deltaTime;
+
+        // 足し続けると数が大きくなって float の細かさが落ちるので、-π〜π の範囲に戻す
+        m_quadMotion.m_angle = DirectX::XMScalarModAngle(m_quadMotion.m_angle);
+        m_quadMotion.m_orbitAngle = DirectX::XMScalarModAngle(m_quadMotion.m_orbitAngle);
     }
 }

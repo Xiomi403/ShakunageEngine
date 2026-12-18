@@ -10,5 +10,8 @@ namespace Shakunage
     {
         // 頂点の位置に足す移動量。x が右、y が上
         DirectX::XMFLOAT2 m_offset = { 0.0f, 0.0f };
+
+        // その場で回る角度。ラジアンで持つ
+        float m_angle = 0.0f;
     };
 }

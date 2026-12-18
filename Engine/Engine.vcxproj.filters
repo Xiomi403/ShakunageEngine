@@ -140,6 +140,9 @@
     <ClInclude Include="Source\Core\AppConfig.h">
       <Filter>Source\Core</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Core\QuadMotion.h">
+      <Filter>Source\Core</Filter>
+    </ClInclude>
     <ClInclude Include="Source\Graphics\SwapChain.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
