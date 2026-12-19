@@ -15,4 +15,6 @@ namespace Shakunage
     // 移動量などの物ごとの値を入れた定数バッファが、ルートシグネチャの何番目にあるか
     // ルートシグネチャを作る PipelineState と、値を渡す Renderer の両方で使うので、ここ1か所で決める
     inline constexpr UINT kObjectConstantsRootParameterIndex = 0;
+    // 縦横比などの画面ごとの値を入れた定数バッファが、ルートシグネチャの何番目にあるか
+    inline constexpr UINT kFrameConstantsRootParameterIndex = 1;
 }

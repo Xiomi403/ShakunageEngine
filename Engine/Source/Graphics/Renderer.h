@@ -56,6 +56,8 @@ namespace Shakunage
         void TransitionBackBuffer(UINT index, D3D12_RESOURCE_STATES before, D3D12_RESOURCE_STATES after);
         // 描く範囲を、index 番のバックバッファ全体に合わせる命令を書き込む
         void SetViewportToBackBuffer(UINT index);
+        // index 番のバックバッファの幅 ÷ 高さを返す。高さが 0 のときは補正しない値を返す
+        float CalculateAspectRatio(UINT index) const;
         // 書き込んだ命令を締めて、GPU に渡す
         void ExecuteCommandList();
 
@@ -83,6 +85,8 @@ namespace Shakunage
         // 頂点を使う順番を GPU へ写す場所
         IndexBuffer m_indexBuffer;
         // 物ごとの値を GPU へ写す場所
-        ConstantBuffer m_constantBuffer;
+        ConstantBuffer m_objectConstantBuffer;
+        // 画面ごとの値を GPU へ写す場所
+        ConstantBuffer m_frameConstantBuffer;
     };
 }

@@ -11,6 +11,9 @@ namespace Shakunage
         // 円の中心の位置。x が右、y が上
         DirectX::XMFLOAT2 m_offset = { 0.0f, 0.0f };
 
+        // 縦と横の大きさの倍率。1 で元の大きさ
+        DirectX::XMFLOAT2 m_scale = { 1.0f, 1.0f };
+
         // その場で回る今の角度と、1秒に回る角度
         float m_angle = 0.0f;
         float m_spinSpeed = DirectX::XMConvertToRadians(90.0f);

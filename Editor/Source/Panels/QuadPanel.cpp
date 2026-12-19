@@ -14,6 +14,11 @@ namespace Shakunage
         constexpr float kPositionMin = -1.0f;
         constexpr float kPositionMax = 1.0f;
 
+        // 大きさのスライダーの範囲。1 で元の大きさ、0 に近づくほど小さくなる
+        // 0 にすると見えなくなり、マイナスにすると裏返るので、少しだけ残す
+        constexpr float kScaleMin = 0.1f;
+        constexpr float kScaleMax = 2.0f;
+
         // 角度のスライダーの範囲と表示。中ではラジアンで持ち、画面には度で出す
         constexpr float kAngleMinDegrees = -180.0f;
         constexpr float kAngleMaxDegrees = 180.0f;
@@ -33,6 +38,9 @@ namespace Shakunage
 
         // 円の中心の位置
         ImGui::SliderFloat2("中心", &motion.m_offset.x, kPositionMin, kPositionMax);
+
+        // 縦と横の大きさの倍率
+        ImGui::SliderFloat2("大きさ", &motion.m_scale.x, kScaleMin, kScaleMax);
 
         // その場で回る角度と速さ。SliderAngle は、中のラジアンを度に直して表示する
         ImGui::SliderAngle("角度", &motion.m_angle, kAngleMinDegrees, kAngleMaxDegrees, kAngleFormat);

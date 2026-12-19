@@ -23,6 +23,9 @@ namespace Shakunage
         constexpr UINT kMaxVertexCount = 4;
         // 1回に描けるインデックスの数。四角形1つ分で、三角形2つ × 頂点3つ
         constexpr UINT kMaxIndexCount = 6;
+
+        // 縦横比を求められないときに使う値。1 なら横を割っても変わらないので、補正しないのと同じになる
+        constexpr float kNoCorrectionAspectRatio = 1.0f;
     }
 
     Renderer::Renderer(GraphicsDevice& device, HWND hwnd, UINT bufferCount)
@@ -33,7 +36,8 @@ namespace Shakunage
         , m_pipelineState(device.GetDevice(), m_vertexShader, m_pixelShader)
         , m_vertexBuffer(device.GetDevice(), kMaxVertexCount, bufferCount)
         , m_indexBuffer(device.GetDevice(), kMaxIndexCount, bufferCount)
-        , m_constantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(ObjectConstants)), bufferCount)
+        , m_objectConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(ObjectConstants)), bufferCount)
+        , m_frameConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(FrameConstants)), bufferCount)
     {
         CreateCommandObjects(bufferCount);
 
@@ -83,15 +87,20 @@ namespace Shakunage
         m_pipelineState.Apply(m_commandList.Get());
         SetViewportToBackBuffer(index);
 
-        // 今のフレームの場所に、頂点・インデックス・物ごとの値を写す
+        // 縦横比は、描き込む先のバックバッファの大きさから求める
+        const FrameConstants frameConstants{ .m_aspectRatio = CalculateAspectRatio(index) };
+
+        // 今のフレームの場所に、頂点・インデックス・物ごとの値・画面ごとの値を写す
         m_vertexBuffer.Upload(index, vertices);
         m_indexBuffer.Upload(index, indices);
-        m_constantBuffer.Upload(index, objectConstants);
+        m_objectConstantBuffer.Upload(index, objectConstants);
+        m_frameConstantBuffer.Upload(index, frameConstants);
 
         // 写した場所を、これから描くときに使う物として渡す
         m_vertexBuffer.Bind(index, m_commandList.Get());
         m_indexBuffer.Bind(index, m_commandList.Get());
-        m_constantBuffer.Bind(index, m_commandList.Get(), kObjectConstantsRootParameterIndex);
+        m_objectConstantBuffer.Bind(index, m_commandList.Get(), kObjectConstantsRootParameterIndex);
+        m_frameConstantBuffer.Bind(index, m_commandList.Get(), kFrameConstantsRootParameterIndex);
 
         // インデックスを3つずつ読み、その番号の頂点を結んだ三角形として描く
         m_commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
@@ -179,6 +188,20 @@ namespace Shakunage
             static_cast<LONG>(desc.Height));
         m_commandList->RSSetViewports(1, &viewport);
         m_commandList->RSSetScissorRects(1, &scissorRect);
+    }
+
+    float Renderer::CalculateAspectRatio(UINT index) const
+    {
+        // 描き込む先の大きさは、ビューポートと同じくバックバッファから聞く
+        const D3D12_RESOURCE_DESC desc = m_swapChain.GetBackBuffer(index)->GetDesc();
+
+        // 高さが 0 だと 0 で割ってしまうので、そのときは補正しない
+        if (desc.Height == 0)
+        {
+            return kNoCorrectionAspectRatio;
+        }
+
+        return static_cast<float>(desc.Width) / static_cast<float>(desc.Height);
     }
 
     void Renderer::ExecuteCommandList()

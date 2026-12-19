@@ -131,7 +131,11 @@ namespace Shakunage
         const float orbitX = m_quadMotion.m_orbitRadius * std::cos(m_quadMotion.m_orbitAngle);
         const float orbitY = m_quadMotion.m_orbitRadius * std::sin(m_quadMotion.m_orbitAngle);
         const DirectX::XMFLOAT2 position = { m_quadMotion.m_offset.x + orbitX, m_quadMotion.m_offset.y + orbitY };
-        const ObjectConstants objectConstants{ position, m_quadMotion.m_angle };
+        const ObjectConstants objectConstants{
+            .m_offset = position,
+            .m_scale = m_quadMotion.m_scale,
+            .m_angle = m_quadMotion.m_angle,
+        };
         m_renderer.Render(
             m_config.m_clearColor,
             m_config.m_vsync,

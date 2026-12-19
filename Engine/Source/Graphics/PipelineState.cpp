@@ -40,6 +40,8 @@ namespace Shakunage
 
         // 物ごとの値の定数バッファを、HLSL の何番の入れ物 b0 に渡すか
         constexpr UINT kObjectConstantsShaderRegister = 0;
+        // 画面ごとの値の定数バッファを、HLSL の何番の入れ物 b1 に渡すか
+        constexpr UINT kFrameConstantsShaderRegister = 1;
     }
 
     PipelineState::PipelineState(ID3D12Device* device, const Shader& vertexShader, const Shader& pixelShader)
@@ -58,10 +60,15 @@ namespace Shakunage
 
     void PipelineState::CreateRootSignature(ID3D12Device* device)
     {
-        // シェーダーに渡す物の一覧。今は、物ごとの値を入れた定数バッファ1つを、頂点シェーダーの b0 に渡す
-        std::array<CD3DX12_ROOT_PARAMETER, 1> parameters;
+        // シェーダーに渡す物の一覧
+        // 物ごとの値の定数バッファを頂点シェーダーの b0 に、画面ごとの値の定数バッファを b1 に渡す
+        std::array<CD3DX12_ROOT_PARAMETER, 2> parameters;
         parameters[kObjectConstantsRootParameterIndex].InitAsConstantBufferView(
             kObjectConstantsShaderRegister,
+            0,
+            D3D12_SHADER_VISIBILITY_VERTEX);
+        parameters[kFrameConstantsRootParameterIndex].InitAsConstantBufferView(
+            kFrameConstantsShaderRegister,
             0,
             D3D12_SHADER_VISIBILITY_VERTEX);
 
