@@ -22,6 +22,9 @@ namespace Shakunage
 
         // exe の横に置く、シェーダーのフォルダの名前
         constexpr const wchar_t* kShaderFolderName = L"Shaders";
+
+        // exe の横に置く、アセットのフォルダの名前
+        constexpr const wchar_t* kAssetFolderName = L"Assets";
     }
 
     std::filesystem::path GetExecutableDirectory()
@@ -43,5 +46,10 @@ namespace Shakunage
     std::filesystem::path GetShaderDirectory()
     {
         return GetExecutableDirectory() / kShaderFolderName;
+    }
+
+    std::filesystem::path GetAssetDirectory()
+    {
+        return GetExecutableDirectory() / kAssetFolderName;
     }
 }

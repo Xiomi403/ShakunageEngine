@@ -26,6 +26,13 @@ namespace Shakunage
 
         // 縦横比を求められないときに使う値。1 なら横を割っても変わらないので、補正しないのと同じになる
         constexpr float kNoCorrectionAspectRatio = 1.0f;
+
+        // 棚に並べられる札の数。今は貼る画像1枚だけだが、画像が増えたときのために少し多めにとる
+        constexpr UINT kSrvDescriptorCount = 16;
+
+        // 四角形に貼る画像。exe の横の Assets の中の、このフォルダとファイル
+        constexpr const wchar_t* kTextureFolderName = L"Textures";
+        constexpr const wchar_t* kTextureFileName = L"UVChecker.png";
     }
 
     Renderer::Renderer(GraphicsDevice& device, HWND hwnd, UINT bufferCount)
@@ -38,6 +45,8 @@ namespace Shakunage
         , m_indexBuffer(device.GetDevice(), kMaxIndexCount, bufferCount)
         , m_objectConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(ObjectConstants)), bufferCount)
         , m_frameConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(FrameConstants)), bufferCount)
+        , m_srvHeap(device.GetDevice(), kSrvDescriptorCount)
+        , m_texture(device, m_srvHeap, GetAssetDirectory() / kTextureFolderName / kTextureFileName)
     {
         CreateCommandObjects(bufferCount);
 
@@ -101,6 +110,12 @@ namespace Shakunage
         m_indexBuffer.Bind(index, m_commandList.Get());
         m_objectConstantBuffer.Bind(index, m_commandList.Get(), kObjectConstantsRootParameterIndex);
         m_frameConstantBuffer.Bind(index, m_commandList.Get(), kFrameConstantsRootParameterIndex);
+
+        // 画像の札が並ぶ棚を GPU に知らせてから、貼る画像の札をテーブルに渡す
+        // 一度に知らせられる棚は1つなので、UI を描くときは ImGui が自分の棚に替える
+        ID3D12DescriptorHeap* const srvHeap = m_srvHeap.GetHeap();
+        m_commandList->SetDescriptorHeaps(1, &srvHeap);
+        m_commandList->SetGraphicsRootDescriptorTable(kTextureRootParameterIndex, m_texture.GetGpuHandle());
 
         // インデックスを3つずつ読み、その番号の頂点を結んだ三角形として描く
         m_commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

@@ -12,5 +12,8 @@ namespace Shakunage
 
         // 頂点の色。赤・緑・青・透明度を 0〜1 で持つ
         DirectX::XMFLOAT4 m_color = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+        // 画像のどこを貼るか。左上が (0, 0)、右下が (1, 1)
+        DirectX::XMFLOAT2 m_uv = { 0.0f, 0.0f };
     };
 }

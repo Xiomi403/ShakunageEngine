@@ -10,4 +10,8 @@ namespace Shakunage
     // シェーダーのファイルを置くフォルダを返す
     // ビルドのときに Engine/Shaders の中身を、exe の横の Shaders へ写している
     std::filesystem::path GetShaderDirectory();
+
+    // 画像などのアセットを置くフォルダを返す
+    // ビルドのときにリポジトリの Assets の中身を、exe の横の Assets へ写している
+    std::filesystem::path GetAssetDirectory();
 }

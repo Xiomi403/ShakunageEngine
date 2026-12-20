@@ -1,4 +1,4 @@
-// 頂点の色で塗り、物ごとの大きさ・角度・移動量で動かしてから、画面の縦横比に合わせて描くシェーダー
+// 画像に頂点の色を掛けて塗り、物ごとの大きさ・角度・移動量で動かしてから、画面の縦横比に合わせて描くシェーダー
 
 // 物ごとの値。C++ の ObjectConstants と同じ並びにする
 // float2 は 16 バイトの区切りをまたげないので、float2 を2つ並べてから float を置く
@@ -15,11 +15,16 @@ cbuffer FrameConstants : register(b1)
     float aspectRatio;
 };
 
+// 貼る画像と、その読み方。C++ のルートシグネチャの t0 と s0 に合わせる
+Texture2D mainTexture : register(t0);
+SamplerState mainSampler : register(s0);
+
 // C++ の Vertex から届く頂点1つ分のデータ
 struct VSInput
 {
     float3 position : POSITION;
     float4 color : COLOR;
+    float2 uv : TEXCOORD;
 };
 
 // 頂点シェーダーからピクセルシェーダーへ渡すデータ
@@ -27,6 +32,7 @@ struct VSOutput
 {
     float4 position : SV_POSITION;
     float4 color : COLOR;
+    float2 uv : TEXCOORD;
 };
 
 VSOutput VSMain(VSInput input)
@@ -54,11 +60,13 @@ VSOutput VSMain(VSInput input)
 
     // 色はそのまま渡す。三角形の中の点の色は、3つの頂点の色を GPU が混ぜて作る
     output.color = input.color;
+    // 画像のどこを読むかも、そのまま渡す。三角形の中の点の uv も、GPU が混ぜて作る
+    output.uv = input.uv;
     return output;
 }
 
-// 頂点シェーダーが渡し、GPU が混ぜた色でそのまま塗る
+// uv の位置の画像の色を読み、頂点の色を掛けて塗る
 float4 PSMain(VSOutput input) : SV_TARGET
 {
-    return input.color;
+    return mainTexture.Sample(mainSampler, input.uv) * input.color;
 }

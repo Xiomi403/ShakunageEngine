@@ -1,11 +1,13 @@
 ﻿#pragma once
 
 #include "Graphics/ConstantBuffer.h"
+#include "Graphics/DescriptorHeap.h"
 #include "Graphics/IndexBuffer.h"
 #include "Graphics/PipelineState.h"
 #include "Graphics/Shader.h"
 #include "Graphics/ShaderConstants.h"
 #include "Graphics/SwapChain.h"
+#include "Graphics/Texture.h"
 #include "Graphics/Vertex.h"
 #include "Graphics/VertexBuffer.h"
 
@@ -36,7 +38,7 @@ namespace Shakunage
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
-        // 画面を clearColor で塗り、vertices を indices の順に結んだ三角形を objectConstants の値で描き、
+        // 画面を clearColor で塗り、vertices を indices の順に結んだ三角形に画像を貼って objectConstants の値で描き、
         // その上に imGuiLayer が締めた UI を描いて、表に出す
         void Render(
             const std::array<float, 4>& clearColor,
@@ -88,5 +90,9 @@ namespace Shakunage
         ConstantBuffer m_objectConstantBuffer;
         // 画面ごとの値を GPU へ写す場所
         ConstantBuffer m_frameConstantBuffer;
+        // シェーダーが読む物の札を並べる棚。画像はこの棚に札を書くので、画像より先に並べる
+        DescriptorHeap m_srvHeap;
+        // 四角形に貼る画像
+        Texture m_texture;
     };
 }

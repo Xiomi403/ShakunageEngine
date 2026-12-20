@@ -16,8 +16,9 @@ namespace Shakunage
     namespace
     {
         // 頂点の中身の並び
-        // Vertex の m_position を HLSL の POSITION に3つの float として、m_color を COLOR に4つの float として渡す
-        constexpr std::array<D3D12_INPUT_ELEMENT_DESC, 2> kInputElements = { {
+        // Vertex の m_position を HLSL の POSITION に3つの float として、m_color を COLOR に4つの float として、
+        // m_uv を TEXCOORD に2つの float として渡す
+        constexpr std::array<D3D12_INPUT_ELEMENT_DESC, 3> kInputElements = { {
             {
                 "POSITION",
                 0,
@@ -36,12 +37,25 @@ namespace Shakunage
                 D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
                 0
             },
+            {
+                "TEXCOORD",
+                0,
+                DXGI_FORMAT_R32G32_FLOAT,
+                0,
+                offsetof(Vertex, m_uv),
+                D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA,
+                0
+            },
         } };
 
         // 物ごとの値の定数バッファを、HLSL の何番の入れ物 b0 に渡すか
         constexpr UINT kObjectConstantsShaderRegister = 0;
         // 画面ごとの値の定数バッファを、HLSL の何番の入れ物 b1 に渡すか
         constexpr UINT kFrameConstantsShaderRegister = 1;
+        // 貼る画像を、HLSL の何番の入れ物 t0 に渡すか
+        constexpr UINT kTextureShaderRegister = 0;
+        // 画像の読み方を、HLSL の何番の入れ物 s0 に渡すか
+        constexpr UINT kSamplerShaderRegister = 0;
     }
 
     PipelineState::PipelineState(ID3D12Device* device, const Shader& vertexShader, const Shader& pixelShader)
@@ -60,9 +74,13 @@ namespace Shakunage
 
     void PipelineState::CreateRootSignature(ID3D12Device* device)
     {
+        // 貼る画像の SRV は棚のマスに書いてあるので、何番から何マスを使うかを書いた範囲で渡す
+        const CD3DX12_DESCRIPTOR_RANGE textureRange(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, kTextureShaderRegister);
+
         // シェーダーに渡す物の一覧
-        // 物ごとの値の定数バッファを頂点シェーダーの b0 に、画面ごとの値の定数バッファを b1 に渡す
-        std::array<CD3DX12_ROOT_PARAMETER, 2> parameters;
+        // 物ごとの値の定数バッファを頂点シェーダーの b0 に、画面ごとの値の定数バッファを b1 に、
+        // 貼る画像の SRV を指すテーブルをピクセルシェーダーの t0 に渡す
+        std::array<CD3DX12_ROOT_PARAMETER, 3> parameters;
         parameters[kObjectConstantsRootParameterIndex].InitAsConstantBufferView(
             kObjectConstantsShaderRegister,
             0,
@@ -71,14 +89,28 @@ namespace Shakunage
             kFrameConstantsShaderRegister,
             0,
             D3D12_SHADER_VISIBILITY_VERTEX);
+        parameters[kTextureRootParameterIndex].InitAsDescriptorTable(
+            1,
+            &textureRange,
+            D3D12_SHADER_VISIBILITY_PIXEL);
 
-        // 一覧と、頂点の並びを使うことを伝える
+        // 画像の読み方。拡大・縮小したときは近くの画素を混ぜてなめらかにし、0〜1 の外は画像を繰り返す
+        // 読み方は変えないので、ルートシグネチャに固定で書き、ピクセルシェーダーの s0 に渡す
+        CD3DX12_STATIC_SAMPLER_DESC sampler(
+            kSamplerShaderRegister,
+            D3D12_FILTER_MIN_MAG_MIP_LINEAR,
+            D3D12_TEXTURE_ADDRESS_MODE_WRAP,
+            D3D12_TEXTURE_ADDRESS_MODE_WRAP,
+            D3D12_TEXTURE_ADDRESS_MODE_WRAP);
+        sampler.ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+
+        // 一覧と、画像の読み方と、頂点の並びを使うことを伝える
         CD3DX12_ROOT_SIGNATURE_DESC desc;
         desc.Init(
             static_cast<UINT>(parameters.size()),
             parameters.data(),
-            0,
-            nullptr,
+            1,
+            &sampler,
             D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
         // 一覧を GPU に渡せる形に書き出す。間違いがあれば errors に理由が入る

@@ -22,6 +22,12 @@
     <Filter Include="ThirdParty\imgui">
       <UniqueIdentifier>{C7E3A9B2-5D4F-4B68-8A1C-2E3D4F5A6B7C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\stb">
+      <UniqueIdentifier>{D8F4B0C3-6E5A-4C79-9B2D-3F4E5A6B7C8D}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{E9A5C1D4-7F6B-4D80-AC3E-4A5F6B7C8D9E}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Source\Core\Application.cpp">
@@ -204,6 +210,33 @@
   <ItemGroup>
     <CopyFileToFolders Include="Shaders\Basic.hlsl">
       <Filter>Shaders</Filter>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Graphics\DescriptorHeap.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\Texture.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\StbImage.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Graphics\DescriptorHeap.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Texture.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\stb\stb_image.h">
+      <Filter>ThirdParty\stb</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="..\Assets\Textures\UVChecker.png">
+      <Filter>Assets</Filter>
     </CopyFileToFolders>
   </ItemGroup>
 </Project>
