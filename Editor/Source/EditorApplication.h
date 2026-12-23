@@ -5,6 +5,7 @@
 #include "Panels/SettingsPanel.h"
 #include "Panels/StatsPanel.h"
 #include "Panels/QuadPanel.h"
+#include "Panels/MaterialPanel.h"
 
 namespace Shakunage
 {
@@ -28,5 +29,6 @@ namespace Shakunage
         StatsPanel m_statsPanel;
         ConsolePanel m_consolePanel;
         QuadPanel m_quadPanel;
+        MaterialPanel m_materialPanel;
     };
 }

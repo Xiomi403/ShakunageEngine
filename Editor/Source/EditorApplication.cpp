@@ -20,5 +20,6 @@ namespace Shakunage
         m_statsPanel.Draw(GetTime(), GetConfig());
         m_consolePanel.Draw();
         m_quadPanel.Draw(GetQuadVertices(), GetQuadMotion());
+        m_materialPanel.Draw(GetQuadMaterial());
     }
 }

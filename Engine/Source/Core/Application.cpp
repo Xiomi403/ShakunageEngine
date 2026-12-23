@@ -1,5 +1,6 @@
 ﻿#include "Core/Application.h"
 #include "Core/Log.h"
+#include "Core/PathUtil.h"
 
 #include <DirectXMath.h>
 
@@ -17,7 +18,11 @@ namespace Shakunage
             m_config.m_backBufferCount,
             m_config.m_fontPath,
             m_config.m_fontSize)
+        , m_shaderWatcher(GetShaderDirectory())
     {
+        // マテリアルの値の一覧を、最初のシェーダーに合わせる
+        m_quadMaterial.SetLayout(m_renderer.GetMaterialLayout());
+
         Log::Info("Application を作成");
     }
 
@@ -72,6 +77,11 @@ namespace Shakunage
         return m_quadMotion;
     }
 
+    Material& Application::GetQuadMaterial()
+    {
+        return m_quadMaterial;
+    }
+
     bool Application::ProcessMessages()
     {
         MSG message{};
@@ -118,6 +128,10 @@ namespace Shakunage
             m_window.ResetResized();
         }
 
+        // シェーダーが保存し直されていたら、UI を組む前に読み込み直す
+        // 先に済ませると、増えた値のスライダーがこのフレームの Material パネルにすぐ並ぶ
+        UpdateShaderHotReload(m_time.GetDeltaTime());
+
         // UI を組む。何を組むかは、子のクラスが書き換えた OnImGui が決める
         m_imGuiLayer.BeginFrame();
         OnImGui();
@@ -142,6 +156,7 @@ namespace Shakunage
             m_quadVertices,
             kQuadIndices,
             objectConstants,
+            m_quadMaterial,
             m_imGuiLayer);
     }
 
@@ -155,5 +170,21 @@ namespace Shakunage
         // 足し続けると数が大きくなって float の細かさが落ちるので、-π〜π の範囲に戻す
         m_quadMotion.m_angle = DirectX::XMScalarModAngle(m_quadMotion.m_angle);
         m_quadMotion.m_orbitAngle = DirectX::XMScalarModAngle(m_quadMotion.m_orbitAngle);
+    }
+
+    void Application::UpdateShaderHotReload(float deltaTime)
+    {
+        // 保存し直されていなければ何もしない
+        if (!m_shaderWatcher.Update(deltaTime))
+        {
+            return;
+        }
+
+        // 読み込み直せたときだけ、マテリアルの値の一覧を新しいシェーダーに合わせる
+        // 失敗したときは前のシェーダーのままなので、一覧もそのままにする
+        if (m_renderer.ReloadShaders())
+        {
+            m_quadMaterial.SetLayout(m_renderer.GetMaterialLayout());
+        }
     }
 }

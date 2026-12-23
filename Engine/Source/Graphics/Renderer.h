@@ -3,8 +3,11 @@
 #include "Graphics/ConstantBuffer.h"
 #include "Graphics/DescriptorHeap.h"
 #include "Graphics/IndexBuffer.h"
+#include "Graphics/Material.h"
+#include "Graphics/MaterialLayout.h"
 #include "Graphics/PipelineState.h"
 #include "Graphics/Shader.h"
+#include "Graphics/ShaderCompiler.h"
 #include "Graphics/ShaderConstants.h"
 #include "Graphics/SwapChain.h"
 #include "Graphics/Texture.h"
@@ -16,6 +19,7 @@
 
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <span>
 #include <vector>
 
@@ -38,7 +42,8 @@ namespace Shakunage
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
-        // 画面を clearColor で塗り、vertices を indices の順に結んだ三角形に画像を貼って objectConstants の値で描き、
+        // 画面を clearColor で塗り、vertices を indices の順に結んだ三角形に画像を貼って
+        // objectConstants の値で動かし、material の値で色を付けて描き、
         // その上に imGuiLayer が締めた UI を描いて、表に出す
         void Render(
             const std::array<float, 4>& clearColor,
@@ -46,10 +51,18 @@ namespace Shakunage
             std::span<const Vertex> vertices,
             std::span<const std::uint16_t> indices,
             const ObjectConstants& objectConstants,
+            const Material& material,
             const ImGuiLayer& imGuiLayer);
 
         // 画面の大きさを width × height に合わせて作り直す
         void Resize(UINT width, UINT height);
+
+        // シェーダーのファイルを読み込み直し、PSO を作り直す
+        // 成功したら true を返す。失敗したら今のシェーダーのまま描き続け、false を返す
+        bool ReloadShaders();
+
+        // 今のピクセルシェーダーの cbuffer MaterialConstants の中身の一覧を返す
+        const MaterialLayout& GetMaterialLayout() const;
 
     private:
         // バックバッファの枚数分のコマンドアロケータと、コマンドリストを1つ作る
@@ -62,6 +75,9 @@ namespace Shakunage
         float CalculateAspectRatio(UINT index) const;
         // 書き込んだ命令を締めて、GPU に渡す
         void ExecuteCommandList();
+        // Basic.hlsl を、entryPoint の関数から始まる target の種類のシェーダーとしてコンパイルして返す
+        // マテリアルの値が定数バッファに入りきらないときも、失敗として例外を投げる
+        std::unique_ptr<Shader> CompileShader(const wchar_t* entryPoint, const wchar_t* target) const;
 
         // 持ち主は Application で、Renderer は見るだけ
         // 毎フレームの同期と、片付ける前の待ちに使う
@@ -77,11 +93,14 @@ namespace Shakunage
         // バックバッファごとに、最後に頼んだ仕事のフェンスの番号
         std::vector<std::uint64_t> m_frameFenceValues;
 
+        // HLSL をコンパイルする係。シェーダーを作るときに使うので、シェーダーより先に並べる
+        ShaderCompiler m_shaderCompiler;
         // 四角形を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
-        Shader m_vertexShader;
-        Shader m_pixelShader;
-        // シェーダーと塗り方を固めた設定
-        PipelineState m_pipelineState;
+        // 読み込み直すときに作り直すので、unique_ptr で持つ
+        std::unique_ptr<Shader> m_vertexShader;
+        std::unique_ptr<Shader> m_pixelShader;
+        // シェーダーと塗り方を固めた設定。シェーダーと一緒に作り直す
+        std::unique_ptr<PipelineState> m_pipelineState;
         // 描く頂点を GPU へ写す場所
         VertexBuffer m_vertexBuffer;
         // 頂点を使う順番を GPU へ写す場所
@@ -90,6 +109,8 @@ namespace Shakunage
         ConstantBuffer m_objectConstantBuffer;
         // 画面ごとの値を GPU へ写す場所
         ConstantBuffer m_frameConstantBuffer;
+        // マテリアルの値を GPU へ写す場所
+        ConstantBuffer m_materialConstantBuffer;
         // シェーダーが読む物の札を並べる棚。画像はこの棚に札を書くので、画像より先に並べる
         DescriptorHeap m_srvHeap;
         // 四角形に貼る画像

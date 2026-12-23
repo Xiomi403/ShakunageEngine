@@ -25,6 +25,11 @@ namespace Shakunage
 
         // exe の横に置く、アセットのフォルダの名前
         constexpr const wchar_t* kAssetFolderName = L"Assets";
+
+#ifdef _DEBUG
+        // シェーダーの元のファイルがある、リポジトリの中のエンジンのフォルダの名前
+        constexpr const wchar_t* kEngineFolderName = L"Engine";
+#endif
     }
 
     std::filesystem::path GetExecutableDirectory()
@@ -45,6 +50,18 @@ namespace Shakunage
 
     std::filesystem::path GetShaderDirectory()
     {
+#ifdef _DEBUG
+        // Debug ビルドでは、保存した瞬間に読み込み直せるよう、写しではなく元の Engine/Shaders を使う
+        // exe はリポジトリの bin/Debug に置かれるので、2つ上がリポジトリの一番上になる
+        const std::filesystem::path repositoryDirectory = GetExecutableDirectory().parent_path().parent_path();
+        const std::filesystem::path sourceDirectory = repositoryDirectory / kEngineFolderName / kShaderFolderName;
+        if (std::filesystem::is_directory(sourceDirectory))
+        {
+            return sourceDirectory;
+        }
+#endif
+
+        // Release ビルドや、元のフォルダが見つからないときは、exe の横の写しを使う
         return GetExecutableDirectory() / kShaderFolderName;
     }
 

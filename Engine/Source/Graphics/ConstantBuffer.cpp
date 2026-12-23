@@ -54,6 +54,11 @@ namespace Shakunage
         m_buffer->Unmap(0, nullptr);
     }
 
+    void ConstantBuffer::UploadBytes(UINT index, std::span<const std::byte> data)
+    {
+        UploadBytes(index, data.data(), static_cast<UINT>(data.size()));
+    }
+
     void ConstantBuffer::Bind(UINT index, ID3D12GraphicsCommandList* commandList, UINT rootParameterIndex) const
     {
         // index 番の場所の GPU での住所を、ルートシグネチャの rootParameterIndex 番に渡す

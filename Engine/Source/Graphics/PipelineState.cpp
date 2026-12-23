@@ -52,6 +52,8 @@ namespace Shakunage
         constexpr UINT kObjectConstantsShaderRegister = 0;
         // 画面ごとの値の定数バッファを、HLSL の何番の入れ物 b1 に渡すか
         constexpr UINT kFrameConstantsShaderRegister = 1;
+        // マテリアルの値の定数バッファを、HLSL の何番の入れ物 b2 に渡すか
+        constexpr UINT kMaterialConstantsShaderRegister = 2;
         // 貼る画像を、HLSL の何番の入れ物 t0 に渡すか
         constexpr UINT kTextureShaderRegister = 0;
         // 画像の読み方を、HLSL の何番の入れ物 s0 に渡すか
@@ -79,8 +81,8 @@ namespace Shakunage
 
         // シェーダーに渡す物の一覧
         // 物ごとの値の定数バッファを頂点シェーダーの b0 に、画面ごとの値の定数バッファを b1 に、
-        // 貼る画像の SRV を指すテーブルをピクセルシェーダーの t0 に渡す
-        std::array<CD3DX12_ROOT_PARAMETER, 3> parameters;
+        // 貼る画像の SRV を指すテーブルをピクセルシェーダーの t0 に、マテリアルの値の定数バッファをピクセルシェーダーの b2 に渡す
+        std::array<CD3DX12_ROOT_PARAMETER, 4> parameters;
         parameters[kObjectConstantsRootParameterIndex].InitAsConstantBufferView(
             kObjectConstantsShaderRegister,
             0,
@@ -92,6 +94,10 @@ namespace Shakunage
         parameters[kTextureRootParameterIndex].InitAsDescriptorTable(
             1,
             &textureRange,
+            D3D12_SHADER_VISIBILITY_PIXEL);
+        parameters[kMaterialConstantsRootParameterIndex].InitAsConstantBufferView(
+            kMaterialConstantsShaderRegister,
+            0,
             D3D12_SHADER_VISIBILITY_PIXEL);
 
         // 画像の読み方。拡大・縮小したときは近くの画素を混ぜてなめらかにし、0〜1 の外は画像を繰り返す

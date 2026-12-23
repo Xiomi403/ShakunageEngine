@@ -1,4 +1,4 @@
-// 画像に頂点の色を掛けて塗り、物ごとの大きさ・角度・移動量で動かしてから、画面の縦横比に合わせて描くシェーダー
+// 画像に頂点の色とマテリアルの色味を掛けて塗り、物ごとの大きさ・角度・移動量で動かしてから、画面の縦横比に合わせて描くシェーダー
 
 // 物ごとの値。C++ の ObjectConstants と同じ並びにする
 // float2 は 16 バイトの区切りをまたげないので、float2 を2つ並べてから float を置く
@@ -13,6 +13,16 @@ cbuffer ObjectConstants : register(b0)
 cbuffer FrameConstants : register(b1)
 {
     float aspectRatio;
+};
+
+// マテリアルの値。C++ はこの cbuffer を DXC に調べてもらい、Material パネルに自動で並べる
+// 値を足して保存すると、エディタを動かしたままスライダーが増える。float を1〜4個並べた物だけ扱える
+cbuffer MaterialConstants : register(b2)
+{
+    // 色味。画像と頂点の色に掛ける
+    float4 tint;
+    // 明るさ。1 で元の明るさ
+    float brightness;
 };
 
 // 貼る画像と、その読み方。C++ のルートシグネチャの t0 と s0 に合わせる
@@ -65,8 +75,10 @@ VSOutput VSMain(VSInput input)
     return output;
 }
 
-// uv の位置の画像の色を読み、頂点の色を掛けて塗る
+// uv の位置の画像の色を読み、頂点の色とマテリアルの色味を掛け、明るさを掛けて塗る
 float4 PSMain(VSOutput input) : SV_TARGET
 {
-    return mainTexture.Sample(mainSampler, input.uv) * input.color;
+    float4 color = mainTexture.Sample(mainSampler, input.uv) * input.color * tint;
+    color.rgb *= brightness;
+    return color;
 }

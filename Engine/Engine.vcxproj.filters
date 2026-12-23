@@ -22,6 +22,9 @@
     <Filter Include="ThirdParty\imgui">
       <UniqueIdentifier>{C7E3A9B2-5D4F-4B68-8A1C-2E3D4F5A6B7C}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\dxc">
+      <UniqueIdentifier>{E95A3C1C-A500-4970-BC36-A5000E8B7E07}</UniqueIdentifier>
+    </Filter>
     <Filter Include="ThirdParty\stb">
       <UniqueIdentifier>{D8F4B0C3-6E5A-4C79-9B2D-3F4E5A6B7C8D}</UniqueIdentifier>
     </Filter>
@@ -237,6 +240,39 @@
   <ItemGroup>
     <CopyFileToFolders Include="..\Assets\Textures\UVChecker.png">
       <Filter>Assets</Filter>
+    </CopyFileToFolders>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\Graphics\ShaderCompiler.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\ShaderWatcher.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\Material.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\Graphics\ShaderCompiler.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\ShaderWatcher.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Material.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\MaterialLayout.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <CopyFileToFolders Include="..\ThirdParty\dxc\bin\x64\dxcompiler.dll">
+      <Filter>ThirdParty\dxc</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="..\ThirdParty\dxc\bin\x64\dxil.dll">
+      <Filter>ThirdParty\dxc</Filter>
     </CopyFileToFolders>
   </ItemGroup>
 </Project>

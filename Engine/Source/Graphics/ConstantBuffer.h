@@ -4,6 +4,7 @@
 #include <wrl/client.h>
 
 #include <cstddef>
+#include <span>
 #include <type_traits>
 
 namespace Shakunage
@@ -31,6 +32,9 @@ namespace Shakunage
 
             UploadBytes(index, &data, static_cast<UINT>(sizeof(T)));
         }
+        // index 番の場所に、バイトの並び data をそのまま写す
+        // マテリアルのように、中身の形が実行中に決まる値を渡すときに使う
+        void UploadBytes(UINT index, std::span<const std::byte> data);
         // index 番の場所を、ルートシグネチャの rootParameterIndex 番の定数バッファとして commandList に書き込む
         void Bind(UINT index, ID3D12GraphicsCommandList* commandList, UINT rootParameterIndex) const;
 

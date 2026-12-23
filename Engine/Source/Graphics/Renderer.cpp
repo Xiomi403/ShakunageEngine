@@ -1,6 +1,7 @@
 ﻿#include "Graphics/Renderer.h"
 #include "Core/Log.h"
 #include "Core/PathUtil.h"
+#include "Core/StringUtil.h"
 #include "Graphics/DxHelper.h"
 #include "Graphics/GraphicsConstants.h"
 #include "Graphics/GraphicsDevice.h"
@@ -8,21 +9,29 @@
 
 #include <directx/d3dx12.h>
 
+#include <exception>
+#include <format>
+#include <stdexcept>
+#include <utility>
+
 namespace Shakunage
 {
     namespace
     {
         // 頂点の色で塗るシェーダーのファイルと、それぞれのシェーダーが始まる関数・種類
         constexpr const wchar_t* kBasicShaderFileName = L"Basic.hlsl";
-        constexpr const char* kVertexShaderEntryPoint = "VSMain";
-        constexpr const char* kVertexShaderTarget = "vs_5_1";
-        constexpr const char* kPixelShaderEntryPoint = "PSMain";
-        constexpr const char* kPixelShaderTarget = "ps_5_1";
+        constexpr const wchar_t* kVertexShaderEntryPoint = L"VSMain";
+        constexpr const wchar_t* kVertexShaderTarget = L"vs_6_0";
+        constexpr const wchar_t* kPixelShaderEntryPoint = L"PSMain";
+        constexpr const wchar_t* kPixelShaderTarget = L"ps_6_0";
 
         // 1回に描ける頂点の数。今は四角形1つ分
         constexpr UINT kMaxVertexCount = 4;
         // 1回に描けるインデックスの数。四角形1つ分で、三角形2つ × 頂点3つ
         constexpr UINT kMaxIndexCount = 6;
+
+        // マテリアルの値を入れられる大きさ。定数バッファの1区切りの 256 バイトで、float なら 64 個分
+        constexpr UINT kMaxMaterialConstantsSize = 256;
 
         // 縦横比を求められないときに使う値。1 なら横を割っても変わらないので、補正しないのと同じになる
         constexpr float kNoCorrectionAspectRatio = 1.0f;
@@ -38,18 +47,20 @@ namespace Shakunage
     Renderer::Renderer(GraphicsDevice& device, HWND hwnd, UINT bufferCount)
         : m_graphicsDevice(device)
         , m_swapChain(device, hwnd, bufferCount)
-        , m_vertexShader(GetShaderDirectory() / kBasicShaderFileName, kVertexShaderEntryPoint, kVertexShaderTarget)
-        , m_pixelShader(GetShaderDirectory() / kBasicShaderFileName, kPixelShaderEntryPoint, kPixelShaderTarget)
-        , m_pipelineState(device.GetDevice(), m_vertexShader, m_pixelShader)
+        , m_vertexShader(CompileShader(kVertexShaderEntryPoint, kVertexShaderTarget))
+        , m_pixelShader(CompileShader(kPixelShaderEntryPoint, kPixelShaderTarget))
+        , m_pipelineState(std::make_unique<PipelineState>(device.GetDevice(), *m_vertexShader, *m_pixelShader))
         , m_vertexBuffer(device.GetDevice(), kMaxVertexCount, bufferCount)
         , m_indexBuffer(device.GetDevice(), kMaxIndexCount, bufferCount)
         , m_objectConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(ObjectConstants)), bufferCount)
         , m_frameConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(FrameConstants)), bufferCount)
+        , m_materialConstantBuffer(device.GetDevice(), kMaxMaterialConstantsSize, bufferCount)
         , m_srvHeap(device.GetDevice(), kSrvDescriptorCount)
         , m_texture(device, m_srvHeap, GetAssetDirectory() / kTextureFolderName / kTextureFileName)
     {
         CreateCommandObjects(bufferCount);
 
+        Log::Info(std::format("シェーダーのフォルダ：{}", ToUtf8(GetShaderDirectory().wstring())));
         Log::Info("Renderer を作成");
     }
 
@@ -67,6 +78,7 @@ namespace Shakunage
         std::span<const Vertex> vertices,
         std::span<const std::uint16_t> indices,
         const ObjectConstants& objectConstants,
+        const Material& material,
         const ImGuiLayer& imGuiLayer)
     {
         // 今のフレームで描く裏の画面の番号を聞く
@@ -93,7 +105,7 @@ namespace Shakunage
         m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
 
         // 四角形を描く設定と、描く範囲を決める
-        m_pipelineState.Apply(m_commandList.Get());
+        m_pipelineState->Apply(m_commandList.Get());
         SetViewportToBackBuffer(index);
 
         // 縦横比は、描き込む先のバックバッファの大きさから求める
@@ -110,6 +122,10 @@ namespace Shakunage
         m_indexBuffer.Bind(index, m_commandList.Get());
         m_objectConstantBuffer.Bind(index, m_commandList.Get(), kObjectConstantsRootParameterIndex);
         m_frameConstantBuffer.Bind(index, m_commandList.Get(), kFrameConstantsRootParameterIndex);
+
+        // マテリアルの値を写して、ピクセルシェーダーに渡す
+        m_materialConstantBuffer.UploadBytes(index, material.GetData());
+        m_materialConstantBuffer.Bind(index, m_commandList.Get(), kMaterialConstantsRootParameterIndex);
 
         // 画像の札が並ぶ棚を GPU に知らせてから、貼る画像の札をテーブルに渡す
         // 一度に知らせられる棚は1つなので、UI を描くときは ImGui が自分の棚に替える
@@ -140,6 +156,40 @@ namespace Shakunage
         m_graphicsDevice.WaitForGpu();
 
         m_swapChain.Resize(m_graphicsDevice, width, height);
+    }
+
+    bool Renderer::ReloadShaders()
+    {
+        // 新しいシェーダーと PSO を、今の物とは別に作ってみる
+        std::unique_ptr<Shader> vertexShader;
+        std::unique_ptr<Shader> pixelShader;
+        std::unique_ptr<PipelineState> pipelineState;
+        try
+        {
+            vertexShader = CompileShader(kVertexShaderEntryPoint, kVertexShaderTarget);
+            pixelShader = CompileShader(kPixelShaderEntryPoint, kPixelShaderTarget);
+            pipelineState = std::make_unique<PipelineState>(m_graphicsDevice.GetDevice(), *vertexShader, *pixelShader);
+        }
+        catch (const std::exception&)
+        {
+            // 何行目が悪いかは、コンパイラがもう Console に出している
+            Log::Warning("シェーダーの読み込み直しに失敗。前のシェーダーのまま描く");
+            return false;
+        }
+
+        // GPU が古い PSO を使い終わるまで待ってから、新しい物に差し替える
+        m_graphicsDevice.WaitForGpu();
+        m_vertexShader = std::move(vertexShader);
+        m_pixelShader = std::move(pixelShader);
+        m_pipelineState = std::move(pipelineState);
+
+        Log::Info("シェーダーを読み込み直した");
+        return true;
+    }
+
+    const MaterialLayout& Renderer::GetMaterialLayout() const
+    {
+        return m_pixelShader->GetMaterialLayout();
     }
 
     void Renderer::CreateCommandObjects(UINT bufferCount)
@@ -228,5 +278,27 @@ namespace Shakunage
 
         ID3D12CommandList* const commandList = m_commandList.Get();
         m_graphicsDevice.GetCommandQueue()->ExecuteCommandLists(1, &commandList);
+    }
+
+    std::unique_ptr<Shader> Renderer::CompileShader(const wchar_t* entryPoint, const wchar_t* target) const
+    {
+        std::unique_ptr<Shader> shader = std::make_unique<Shader>(
+            m_shaderCompiler,
+            GetShaderDirectory() / kBasicShaderFileName,
+            entryPoint,
+            target);
+
+        // マテリアルの値を足しすぎて定数バッファに入りきらないときは、使えないシェーダーとして止める
+        const UINT materialSize = shader->GetMaterialLayout().m_size;
+        if (materialSize > kMaxMaterialConstantsSize)
+        {
+            Log::Error(std::format(
+                "マテリアルの値が多すぎる（{} バイト。入るのは {} バイトまで）",
+                materialSize,
+                kMaxMaterialConstantsSize));
+            throw std::runtime_error("material constants too large");
+        }
+
+        return shader;
     }
 }

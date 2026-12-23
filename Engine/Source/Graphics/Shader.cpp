@@ -1,68 +1,102 @@
 ﻿#include "Graphics/Shader.h"
 #include "Core/Log.h"
-#include "Core/StringUtil.h"
-#include "Graphics/DxHelper.h"
-
-#include <d3dcompiler.h>
+#include "Graphics/ShaderCompiler.h"
 
 #include <format>
 #include <string>
-
-#pragma comment(lib, "d3dcompiler.lib")
 
 namespace Shakunage
 {
     namespace
     {
-        // 書き方の古い HLSL を許さず、間違いに気付きやすくする
-        // Debug ビルドでは、GPU のデバッグツールで HLSL の行を追えるように最適化を切る
-#ifdef _DEBUG
-        constexpr UINT kCompileFlags = D3DCOMPILE_ENABLE_STRICTNESS
-            | D3DCOMPILE_DEBUG
-            | D3DCOMPILE_SKIP_OPTIMIZATION;
-#else
-        constexpr UINT kCompileFlags = D3DCOMPILE_ENABLE_STRICTNESS;
-#endif
-    }
+        // マテリアルの値を入れる cbuffer の名前。HLSL ではこの名前で書く
+        constexpr const char* kMaterialConstantsName = "MaterialConstants";
 
-    Shader::Shader(const std::filesystem::path& path, const std::string& entryPoint, const std::string& target)
-    {
-        const std::string fileName = ToUtf8(path.filename().wstring());
-
-        // HLSL を読んでコンパイルする。書き間違いがあれば、errors に何行目が悪いかが入る
-        Microsoft::WRL::ComPtr<ID3DBlob> errors;
-        const HRESULT hr = D3DCompileFromFile(
-            path.c_str(),
-            nullptr,
-            D3D_COMPILE_STANDARD_FILE_INCLUDE,
-            entryPoint.c_str(),
-            target.c_str(),
-            kCompileFlags,
-            0,
-            &m_bytecode,
-            &errors);
-
-        // コンパイラからの知らせは、失敗したときはエラー、成功して警告だけのときは警告として Console に出す
-        if (errors)
+        // float を何個並べた物かから、マテリアルの値の型を決める
+        // 並べられるのは 1〜4 個なので、それ以外は扱えない型として false を返す
+        bool ToMaterialPropertyType(UINT floatCount, MaterialPropertyType& type)
         {
-            const std::string message = static_cast<const char*>(errors->GetBufferPointer());
-            if (FAILED(hr))
+            switch (floatCount)
             {
-                Log::Error(message);
-            }
-            else
-            {
-                Log::Warning(message);
+            case 1:
+                type = MaterialPropertyType::Float;
+                return true;
+            case 2:
+                type = MaterialPropertyType::Float2;
+                return true;
+            case 3:
+                type = MaterialPropertyType::Float3;
+                return true;
+            case 4:
+                type = MaterialPropertyType::Float4;
+                return true;
+            default:
+                return false;
             }
         }
+    }
 
-        ThrowIfFailed(hr, std::format("シェーダーのコンパイル（{}・{}）", fileName, entryPoint));
+    Shader::Shader(
+        const ShaderCompiler& compiler,
+        const std::filesystem::path& path,
+        const std::wstring& entryPoint,
+        const std::wstring& target)
+    {
+        CompiledShader compiled = compiler.Compile(path, entryPoint, target);
+        m_bytecode = compiled.m_bytecode;
 
-        Log::Info(std::format("シェーダーをコンパイル（{}・{}）", fileName, entryPoint));
+        ReadMaterialLayout(compiled.m_reflection.Get());
     }
 
     D3D12_SHADER_BYTECODE Shader::GetBytecode() const
     {
         return { m_bytecode->GetBufferPointer(), m_bytecode->GetBufferSize() };
+    }
+
+    const MaterialLayout& Shader::GetMaterialLayout() const
+    {
+        return m_materialLayout;
+    }
+
+    void Shader::ReadMaterialLayout(ID3D12ShaderReflection* reflection)
+    {
+        // 名前で cbuffer を探す。見つからないときは、尋ねても失敗が返ってくる
+        ID3D12ShaderReflectionConstantBuffer* buffer = reflection->GetConstantBufferByName(kMaterialConstantsName);
+        D3D12_SHADER_BUFFER_DESC bufferDesc{};
+        if (FAILED(buffer->GetDesc(&bufferDesc)))
+        {
+            return;
+        }
+
+        m_materialLayout.m_size = bufferDesc.Size;
+
+        // cbuffer の中の値を1つずつ尋ねる
+        for (UINT i = 0; i < bufferDesc.Variables; ++i)
+        {
+            ID3D12ShaderReflectionVariable* variable = buffer->GetVariableByIndex(i);
+            D3D12_SHADER_VARIABLE_DESC variableDesc{};
+            D3D12_SHADER_TYPE_DESC typeDesc{};
+            if (FAILED(variable->GetDesc(&variableDesc)) || FAILED(variable->GetType()->GetDesc(&typeDesc)))
+            {
+                continue;
+            }
+
+            // 今扱えるのは、float を1〜4個並べた物だけ。行列・int・配列などは知らせて飛ばす
+            const bool isFloat = typeDesc.Type == D3D_SVT_FLOAT;
+            const bool isScalarOrVector = typeDesc.Class == D3D_SVC_SCALAR || typeDesc.Class == D3D_SVC_VECTOR;
+            const bool isArray = typeDesc.Elements > 0;
+            MaterialPropertyType type = MaterialPropertyType::Float;
+            if (!isFloat || !isScalarOrVector || isArray || !ToMaterialPropertyType(typeDesc.Columns, type))
+            {
+                Log::Warning(std::format("マテリアルの値 {} は扱えない型なので、パネルに並べない", variableDesc.Name));
+                continue;
+            }
+
+            m_materialLayout.m_properties.push_back({
+                .m_name = variableDesc.Name,
+                .m_type = type,
+                .m_offset = variableDesc.StartOffset,
+            });
+        }
     }
 }

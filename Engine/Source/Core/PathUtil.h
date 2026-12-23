@@ -9,6 +9,7 @@ namespace Shakunage
 
     // シェーダーのファイルを置くフォルダを返す
     // ビルドのときに Engine/Shaders の中身を、exe の横の Shaders へ写している
+    // Debug ビルドでは、ホットリロードのために元の Engine/Shaders を返す
     std::filesystem::path GetShaderDirectory();
 
     // 画像などのアセットを置くフォルダを返す

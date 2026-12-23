@@ -19,4 +19,6 @@ namespace Shakunage
     inline constexpr UINT kFrameConstantsRootParameterIndex = 1;
     // 貼る画像の SRV を指すテーブルが、ルートシグネチャの何番目にあるか
     inline constexpr UINT kTextureRootParameterIndex = 2;
+    // 色味などのマテリアルの値を入れた定数バッファが、ルートシグネチャの何番目にあるか
+    inline constexpr UINT kMaterialConstantsRootParameterIndex = 3;
 }
