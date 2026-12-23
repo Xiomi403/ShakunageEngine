@@ -94,6 +94,8 @@
     <ClCompile Include="Source\Graphics\IndexBuffer.cpp" />
     <ClCompile Include="Source\Graphics\ConstantBuffer.cpp" />
     <ClCompile Include="Source\Graphics\DescriptorHeap.cpp" />
+    <ClCompile Include="Source\Graphics\DepthBuffer.cpp" />
+    <ClCompile Include="Source\Core\Transform.cpp" />
     <ClCompile Include="Source\Graphics\Texture.cpp" />
     <ClCompile Include="Source\Graphics\ShaderCompiler.cpp" />
     <ClCompile Include="Source\Graphics\ShaderWatcher.cpp" />
@@ -144,7 +146,7 @@
     <ClInclude Include="Source\Graphics\GraphicsConstants.h" />
     <ClInclude Include="Source\Core\StringUtil.h" />
     <ClInclude Include="Source\Core\AppConfig.h" />
-    <ClInclude Include="Source\Core\QuadMotion.h" />
+    <ClInclude Include="Source\Core\Transform.h" />
     <ClInclude Include="Source\Graphics\SwapChain.h" />
     <ClInclude Include="Source\Graphics\Renderer.h" />
     <ClInclude Include="Source\UI\ImGuiLayer.h" />
@@ -157,6 +159,8 @@
     <ClInclude Include="Source\Graphics\ConstantBuffer.h" />
     <ClInclude Include="Source\Graphics\ShaderConstants.h" />
     <ClInclude Include="Source\Graphics\DescriptorHeap.h" />
+    <ClInclude Include="Source\Graphics\DepthBuffer.h" />
+    <ClInclude Include="Source\Graphics\CubeMesh.h" />
     <ClInclude Include="Source\Graphics\Texture.h" />
     <ClInclude Include="Source\Graphics\ShaderCompiler.h" />
     <ClInclude Include="Source\Graphics\ShaderWatcher.h" />

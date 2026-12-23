@@ -1,10 +1,10 @@
 ﻿#include "Core/Application.h"
 #include "Core/Log.h"
 #include "Core/PathUtil.h"
+#include "Graphics/CubeMesh.h"
 
 #include <DirectXMath.h>
 
-#include <cmath>
 #include <string>
 
 namespace Shakunage
@@ -21,7 +21,7 @@ namespace Shakunage
         , m_shaderWatcher(GetShaderDirectory())
     {
         // マテリアルの値の一覧を、最初のシェーダーに合わせる
-        m_quadMaterial.SetLayout(m_renderer.GetMaterialLayout());
+        m_cubeMaterial.SetLayout(m_renderer.GetMaterialLayout());
 
         Log::Info("Application を作成");
     }
@@ -67,19 +67,19 @@ namespace Shakunage
         return m_time;
     }
 
-    std::span<Vertex> Application::GetQuadVertices()
+    Transform& Application::GetCubeTransform()
     {
-        return m_quadVertices;
+        return m_cubeTransform;
     }
 
-    QuadMotion& Application::GetQuadMotion()
+    DirectX::XMFLOAT3& Application::GetCubeSpinSpeed()
     {
-        return m_quadMotion;
+        return m_cubeSpinSpeed;
     }
 
-    Material& Application::GetQuadMaterial()
+    Material& Application::GetCubeMaterial()
     {
-        return m_quadMaterial;
+        return m_cubeMaterial;
     }
 
     bool Application::ProcessMessages()
@@ -137,39 +137,32 @@ namespace Shakunage
         OnImGui();
         m_imGuiLayer.EndFrame();
 
-        // 四角形を動かす。時間を進めるのは持ち主の Application だけなので、デルタタイムを渡す
-        UpdateQuadMotion(m_time.GetDeltaTime());
+        // 立方体を回す。時間を進めるのは持ち主の Application だけなので、デルタタイムを渡す
+        UpdateCubeRotation(m_time.GetDeltaTime());
+
+        // 計算用の行列を、しまう用の型に写して GPU に渡せるようにする
+        ObjectConstants objectConstants;
+        DirectX::XMStoreFloat4x4(&objectConstants.m_world, m_cubeTransform.CalculateWorldMatrix());
 
         // 描画は1フレームの最後に行う
-        // 円の上の位置は、半径 × cos が横、半径 × sin が縦。それを円の中心に足して、今の位置にする
-        const float orbitX = m_quadMotion.m_orbitRadius * std::cos(m_quadMotion.m_orbitAngle);
-        const float orbitY = m_quadMotion.m_orbitRadius * std::sin(m_quadMotion.m_orbitAngle);
-        const DirectX::XMFLOAT2 position = { m_quadMotion.m_offset.x + orbitX, m_quadMotion.m_offset.y + orbitY };
-        const ObjectConstants objectConstants{
-            .m_offset = position,
-            .m_scale = m_quadMotion.m_scale,
-            .m_angle = m_quadMotion.m_angle,
-        };
         m_renderer.Render(
             m_config.m_clearColor,
             m_config.m_vsync,
-            m_quadVertices,
-            kQuadIndices,
+            kCubeVertices,
+            kCubeIndices,
             objectConstants,
-            m_quadMaterial,
+            m_cubeMaterial,
             m_imGuiLayer);
     }
 
-    void Application::UpdateQuadMotion(float deltaTime)
+    void Application::UpdateCubeRotation(float deltaTime)
     {
-        // 1秒に進む角度に、前のフレームからの秒数を掛けて足す
-        // こうすると、FPS が高くても低くても、1秒に回る量は同じになる
-        m_quadMotion.m_angle += m_quadMotion.m_spinSpeed * deltaTime;
-        m_quadMotion.m_orbitAngle += m_quadMotion.m_orbitSpeed * deltaTime;
-
+        // 軸ごとに、1秒に回る角度へ前のフレームからの秒数を掛けて足す
         // 足し続けると数が大きくなって float の細かさが落ちるので、-π〜π の範囲に戻す
-        m_quadMotion.m_angle = DirectX::XMScalarModAngle(m_quadMotion.m_angle);
-        m_quadMotion.m_orbitAngle = DirectX::XMScalarModAngle(m_quadMotion.m_orbitAngle);
+        DirectX::XMFLOAT3& rotation = m_cubeTransform.m_rotation;
+        rotation.x = DirectX::XMScalarModAngle(rotation.x + m_cubeSpinSpeed.x * deltaTime);
+        rotation.y = DirectX::XMScalarModAngle(rotation.y + m_cubeSpinSpeed.y * deltaTime);
+        rotation.z = DirectX::XMScalarModAngle(rotation.z + m_cubeSpinSpeed.z * deltaTime);
     }
 
     void Application::UpdateShaderHotReload(float deltaTime)
@@ -184,7 +177,7 @@ namespace Shakunage
         // 失敗したときは前のシェーダーのままなので、一覧もそのままにする
         if (m_renderer.ReloadShaders())
         {
-            m_quadMaterial.SetLayout(m_renderer.GetMaterialLayout());
+            m_cubeMaterial.SetLayout(m_renderer.GetMaterialLayout());
         }
     }
 }

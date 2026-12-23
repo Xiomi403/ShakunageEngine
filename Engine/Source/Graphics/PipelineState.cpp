@@ -144,13 +144,12 @@ namespace Shakunage
 
     void PipelineState::CreatePipelineState(ID3D12Device* device, const Shader& vertexShader, const Shader& pixelShader)
     {
-        // 裏向きの三角形も描く。スライダーで頂点の順番が入れ替わっても、三角形が消えないようにするため
+        // 裏向きの三角形も描く。手前と奥の隠し合いは、深度バッファが受け持つ
         CD3DX12_RASTERIZER_DESC rasterizer(D3D12_DEFAULT);
         rasterizer.CullMode = D3D12_CULL_MODE_NONE;
 
-        // 奥行きはまだ使わないので、深度のテストを切る。5-1 で深度バッファを作るときに入れる
-        CD3DX12_DEPTH_STENCIL_DESC depthStencil(D3D12_DEFAULT);
-        depthStencil.DepthEnable = FALSE;
+        // 控えてある奥行きより手前のときだけ塗り、控えを書き換える。DX12 の既定の設定がこの動きになっている
+        const CD3DX12_DEPTH_STENCIL_DESC depthStencil(D3D12_DEFAULT);
 
         D3D12_GRAPHICS_PIPELINE_STATE_DESC desc{};
 
@@ -167,9 +166,10 @@ namespace Shakunage
         desc.SampleMask = D3D12_DEFAULT_SAMPLE_MASK;
         desc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
 
-        // 描き込み先はバックバッファ1枚だけ
+        // 描き込み先はバックバッファ1枚と、深度バッファ
         desc.NumRenderTargets = 1;
         desc.RTVFormats[0] = kBackBufferFormat;
+        desc.DSVFormat = kDepthBufferFormat;
         desc.SampleDesc.Count = 1;
 
         ThrowIfFailed(

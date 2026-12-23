@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "Graphics/ConstantBuffer.h"
+#include "Graphics/DepthBuffer.h"
 #include "Graphics/DescriptorHeap.h"
 #include "Graphics/IndexBuffer.h"
 #include "Graphics/Material.h"
@@ -86,6 +87,9 @@ namespace Shakunage
         // 画面の入れ替えを受け持つ部品。Renderer と同じ寿命なので直接持つ
         SwapChain m_swapChain;
 
+        // 画素ごとの奥行きを控える部品。バックバッファと同じ大きさにするので、SwapChain の後に並べる
+        DepthBuffer m_depthBuffer;
+
         // 命令を書き込む紙。GPU が読み終えるまで書き直せないので、バックバッファ1枚につき1つ持つ
         std::vector<Microsoft::WRL::ComPtr<ID3D12CommandAllocator>> m_commandAllocators;
         // 紙に命令を書き込むペン。書き終えたら次の紙に持ち替えるので1つでよい
@@ -95,7 +99,7 @@ namespace Shakunage
 
         // HLSL をコンパイルする係。シェーダーを作るときに使うので、シェーダーより先に並べる
         ShaderCompiler m_shaderCompiler;
-        // 四角形を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
+        // 立方体を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
         // 読み込み直すときに作り直すので、unique_ptr で持つ
         std::unique_ptr<Shader> m_vertexShader;
         std::unique_ptr<Shader> m_pixelShader;
@@ -113,7 +117,7 @@ namespace Shakunage
         ConstantBuffer m_materialConstantBuffer;
         // シェーダーが読む物の札を並べる棚。画像はこの棚に札を書くので、画像より先に並べる
         DescriptorHeap m_srvHeap;
-        // 四角形に貼る画像
+        // 立方体に貼る画像
         Texture m_texture;
     };
 }

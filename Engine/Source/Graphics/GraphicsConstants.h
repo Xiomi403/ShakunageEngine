@@ -12,7 +12,11 @@ namespace Shakunage
     // スワップチェーンと ImGui の描画の両方で使うので、ここ1か所で決める
     inline constexpr DXGI_FORMAT kBackBufferFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
 
-    // 移動量などの物ごとの値を入れた定数バッファが、ルートシグネチャの何番目にあるか
+    // 奥行きの形式。1画素につき 32 ビットの小数を1つ持つ
+    // 深度バッファと PSO の両方で使うので、ここ1か所で決める
+    inline constexpr DXGI_FORMAT kDepthBufferFormat = DXGI_FORMAT_D32_FLOAT;
+
+    // 行列などの物ごとの値を入れた定数バッファが、ルートシグネチャの何番目にあるか
     // ルートシグネチャを作る PipelineState と、値を渡す Renderer の両方で使うので、ここ1か所で決める
     inline constexpr UINT kObjectConstantsRootParameterIndex = 0;
     // 縦横比などの画面ごとの値を入れた定数バッファが、ルートシグネチャの何番目にあるか

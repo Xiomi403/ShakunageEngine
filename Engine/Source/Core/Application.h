@@ -1,19 +1,16 @@
 ﻿#pragma once
 
 #include "Core/AppConfig.h"
-#include "Core/QuadMotion.h"
 #include "Core/Time.h"
+#include "Core/Transform.h"
 #include "Core/Window.h"
 #include "Graphics/GraphicsDevice.h"
 #include "Graphics/Material.h"
 #include "Graphics/Renderer.h"
 #include "Graphics/ShaderWatcher.h"
-#include "Graphics/Vertex.h"
 #include "UI/ImGuiLayer.h"
 
-#include <array>
-#include <cstdint>
-#include <span>
+#include <DirectXMath.h>
 
 namespace Shakunage
 {
@@ -42,12 +39,12 @@ namespace Shakunage
         // 時間を返す。子のクラスは見るだけで、時間を進めることはできない
         const Time& GetTime() const;
 
-        // 四角形の頂点を返す。子のクラスがパネルから位置や色を変えるときに使う
-        std::span<Vertex> GetQuadVertices();
-        // 四角形の位置と動き方を返す。子のクラスがパネルから動かすときに使う
-        QuadMotion& GetQuadMotion();
-        // 四角形のマテリアルを返す。子のクラスがパネルから値を変えるときに使う
-        Material& GetQuadMaterial();
+        // 立方体の位置・回転・大きさを返す。子のクラスがパネルから動かすときに使う
+        Transform& GetCubeTransform();
+        // 立方体が軸ごとに1秒に回る角度を返す。子のクラスがパネルから変えるときに使う
+        DirectX::XMFLOAT3& GetCubeSpinSpeed();
+        // 立方体のマテリアルを返す。子のクラスがパネルから値を変えるときに使う
+        Material& GetCubeMaterial();
 
     private:
         // 届いている知らせをすべて処理する。終了の知らせが来たら false を返す
@@ -55,31 +52,26 @@ namespace Shakunage
 
         // 1フレーム分の仕事をする
         void Update();
-        // 四角形の角度と円の上の角度を、deltaTime 秒ぶん進める
-        void UpdateQuadMotion(float deltaTime);
+        // 立方体の回転の角度を、deltaTime 秒ぶん進める
+        void UpdateCubeRotation(float deltaTime);
         // シェーダーが保存し直されていたら読み込み直し、マテリアルの値の一覧を新しいシェーダーに合わせる
         void UpdateShaderHotReload(float deltaTime);
 
-        // 四角形を三角形2つに分ける、頂点を使う順番。形が変わらないので定数にする
-        // 0, 1, 2 で右上の三角形、0, 2, 3 で左下の三角形
-        static constexpr std::array<std::uint16_t, 6> kQuadIndices = { 0, 1, 2, 0, 2, 3 };
-
         // メンバは宣言した順に作られ、逆の順に片付けられる
         // 設定は、ほかのメンバを作るときに読むので一番先に置く
-        // 四角形の頂点・動き・マテリアルも、ほかのメンバに頼らない値なので設定の次に置く。7-1 で GameObject に移すまでの仮の置き場
+        // 立方体の Transform・回る速さ・マテリアルも、ほかのメンバに頼らない値なので設定の次に置く。7-1 で GameObject に移すまでの仮の置き場
         // Renderer はウィンドウとデバイスを使って作るので、その後に置く
         // ImGui はウィンドウとデバイスを使って作る。片付ける前に自分で GPU を待つので、Renderer の後でよい
         // シェーダーの見張り役は、保存に気付いたら Renderer に読み込み直しを頼むので、Renderer の後に置く
         // Time は作られた瞬間から測り始めるので、最初のデルタタイムに準備の時間が混ざらないよう最後に置く
         AppConfig m_config;
-        std::array<Vertex, 4> m_quadVertices = {
-            Vertex{ { -0.5f, 0.5f, 0.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f } },
-            Vertex{ { 0.5f, 0.5f, 0.0f }, { 0.0f, 1.0f, 0.0f, 1.0f }, { 1.0f, 0.0f } },
-            Vertex{ { 0.5f, -0.5f, 0.0f }, { 0.0f, 0.0f, 1.0f, 1.0f }, { 1.0f, 1.0f } },
-            Vertex{ { -0.5f, -0.5f, 0.0f }, { 1.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 1.0f } }
+        Transform m_cubeTransform = {
+            .m_position = { 0.0f, 0.0f, 0.5f },
+            .m_rotation = { DirectX::XMConvertToRadians(-30.0f), 0.0f, 0.0f },
+            .m_scale = { 0.5f, 0.5f, 0.5f },
         };
-        QuadMotion m_quadMotion;
-        Material m_quadMaterial;
+        DirectX::XMFLOAT3 m_cubeSpinSpeed = { 0.0f, DirectX::XMConvertToRadians(45.0f), 0.0f };
+        Material m_cubeMaterial;
         Window m_window;
         GraphicsDevice m_graphicsDevice;
         Renderer m_renderer;

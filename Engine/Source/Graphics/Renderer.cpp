@@ -25,10 +25,10 @@ namespace Shakunage
         constexpr const wchar_t* kPixelShaderEntryPoint = L"PSMain";
         constexpr const wchar_t* kPixelShaderTarget = L"ps_6_0";
 
-        // 1回に描ける頂点の数。今は四角形1つ分
-        constexpr UINT kMaxVertexCount = 4;
-        // 1回に描けるインデックスの数。四角形1つ分で、三角形2つ × 頂点3つ
-        constexpr UINT kMaxIndexCount = 6;
+        // 1回に描ける頂点の数。立方体1つ分で、6面 × 頂点4つ
+        constexpr UINT kMaxVertexCount = 24;
+        // 1回に描けるインデックスの数。立方体1つ分で、6面 × 三角形2つ × 頂点3つ
+        constexpr UINT kMaxIndexCount = 36;
 
         // マテリアルの値を入れられる大きさ。定数バッファの1区切りの 256 バイトで、float なら 64 個分
         constexpr UINT kMaxMaterialConstantsSize = 256;
@@ -39,7 +39,7 @@ namespace Shakunage
         // 棚に並べられる札の数。今は貼る画像1枚だけだが、画像が増えたときのために少し多めにとる
         constexpr UINT kSrvDescriptorCount = 16;
 
-        // 四角形に貼る画像。exe の横の Assets の中の、このフォルダとファイル
+        // 立方体に貼る画像。exe の横の Assets の中の、このフォルダとファイル
         constexpr const wchar_t* kTextureFolderName = L"Textures";
         constexpr const wchar_t* kTextureFileName = L"UVChecker.png";
     }
@@ -47,6 +47,7 @@ namespace Shakunage
     Renderer::Renderer(GraphicsDevice& device, HWND hwnd, UINT bufferCount)
         : m_graphicsDevice(device)
         , m_swapChain(device, hwnd, bufferCount)
+        , m_depthBuffer(device.GetDevice(), m_swapChain.GetBackBuffer(0))
         , m_vertexShader(CompileShader(kVertexShaderEntryPoint, kVertexShaderTarget))
         , m_pixelShader(CompileShader(kPixelShaderEntryPoint, kPixelShaderTarget))
         , m_pipelineState(std::make_unique<PipelineState>(device.GetDevice(), *m_vertexShader, *m_pixelShader))
@@ -99,12 +100,16 @@ namespace Shakunage
         // 表示用から描き込み用に切り替える
         TransitionBackBuffer(index, D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);
 
-        // 描き込み先をこのバックバッファに決め、背景を塗る
+        // 描き込み先をこのバックバッファと深度バッファに決める
         const D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle = m_swapChain.GetRtvHandle(index);
-        m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
-        m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
+        const D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle = m_depthBuffer.GetDsvHandle();
+        m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, &dsvHandle);
 
-        // 四角形を描く設定と、描く範囲を決める
+        // 背景を塗り、奥行きの控えを一番奥に戻す
+        m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
+        //m_depthBuffer.Clear(m_commandList.Get());
+
+        // 立方体を描く設定と、描く範囲を決める
         m_pipelineState->Apply(m_commandList.Get());
         SetViewportToBackBuffer(index);
 
@@ -137,6 +142,9 @@ namespace Shakunage
         m_commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
         m_commandList->DrawIndexedInstanced(static_cast<UINT>(indices.size()), 1, 0, 0, 0);
 
+        // UI は奥行きを使わないので、描き込み先から深度バッファを外す
+        m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);
+
         // 後から描いた物が上に重なるので、UI は最後に描く
         imGuiLayer.Draw(m_commandList.Get());
 
@@ -156,6 +164,9 @@ namespace Shakunage
         m_graphicsDevice.WaitForGpu();
 
         m_swapChain.Resize(m_graphicsDevice, width, height);
+
+        // 深度バッファも、新しいバックバッファと同じ大きさに作り直す
+        m_depthBuffer.Resize(m_graphicsDevice.GetDevice(), m_swapChain.GetBackBuffer(0));
     }
 
     bool Renderer::ReloadShaders()

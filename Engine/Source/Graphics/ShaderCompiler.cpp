@@ -16,6 +16,10 @@ namespace Shakunage
         // 書き方の古い HLSL を許さず、間違いに気付きやすくする
         constexpr const wchar_t* kStrictArgument = L"-Ges";
 
+        // 行列を、DirectXMath と同じ行ごとの並びで読ませる
+        // これがないと HLSL は列ごとに読むので、C++ で毎回 XMMatrixTranspose で入れ替えることになる
+        constexpr const wchar_t* kRowMajorArgument = L"-Zpr";
+
         // #include で探すフォルダを指定する
         constexpr const wchar_t* kIncludeDirectoryArgument = L"-I";
         // 始まる関数と、シェーダーの種類を指定する
@@ -74,6 +78,7 @@ namespace Shakunage
             kTargetArgument, target.c_str(),
             kIncludeDirectoryArgument, includeDirectory.c_str(),
             kStrictArgument,
+            kRowMajorArgument,
         };
 #ifdef _DEBUG
         arguments.push_back(kDebugInfoArgument);

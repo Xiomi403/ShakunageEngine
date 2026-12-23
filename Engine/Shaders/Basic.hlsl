@@ -1,12 +1,11 @@
-// 画像に頂点の色とマテリアルの色味を掛けて塗り、物ごとの大きさ・角度・移動量で動かしてから、画面の縦横比に合わせて描くシェーダー
+// 画像に頂点の色とマテリアルの色味を掛けて塗り、物ごとの行列で動かしてから、画面の縦横比に合わせて描くシェーダー
 
 // 物ごとの値。C++ の ObjectConstants と同じ並びにする
-// float2 は 16 バイトの区切りをまたげないので、float2 を2つ並べてから float を置く
+// 行列は、C++ と同じ行ごとの並びで読む。コンパイラへの指示の -Zpr で決めている
 cbuffer ObjectConstants : register(b0)
 {
-    float2 offset;
-    float2 scale;
-    float angle;
+    // 物を動かす行列。拡縮・回転・移動が1つにまとまっている
+    float4x4 world;
 };
 
 // 画面ごとの値。C++ の FrameConstants と同じ並びにする
@@ -49,24 +48,13 @@ VSOutput VSMain(VSInput input)
 {
     VSOutput output;
 
-    // 四角形の真ん中を中心に、縦と横をそれぞれ scale 倍にする
-    float2 scaled = input.position.xy * scale;
+    // 行列を掛けて、拡縮・回転・移動を一度に行う
+    // 4つ目の数を 1 にすると、行列の中の移動も効く
+    float4 moved = mul(float4(input.position, 1.0f), world);
     
-    // 四角形の真ん中を中心に、angle だけ回す
-    // 右向きの矢印 (1, 0) は (cos, sin) に、上向きの矢印 (0, 1) は (-sin, cos) に移るので、
-    // 点 (x, y) は、回した右向きを x 個と、回した上向きを y 個足した位置に移る
-    float s = sin(angle);
-    float c = cos(angle);
-    float2 rotated = float2(
-        scaled.x * c - scaled.y * s,
-        scaled.x * s + scaled.y * c);
-
-    // 回してから移動量を足す。先に足すと、画面の真ん中を中心に回ってしまう
-    float2 moved = rotated + offset;
-
     // 横の 1 は縦の 1 より縦横比の分だけ長く見えるので、横だけ縦横比で割って長さをそろえる
     float2 corrected = float2(moved.x / aspectRatio, moved.y);
-    output.position = float4(corrected, input.position.z, 1.0f);
+    output.position = float4(corrected, moved.z, 1.0f);
 
     // 色はそのまま渡す。三角形の中の点の色は、3つの頂点の色を GPU が混ぜて作る
     output.color = input.color;
