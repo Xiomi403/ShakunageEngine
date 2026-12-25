@@ -97,6 +97,7 @@
     <ClCompile Include="Source\Graphics\DepthBuffer.cpp" />
     <ClCompile Include="Source\Core\Transform.cpp" />
     <ClCompile Include="Source\Core\Camera.cpp" />
+    <ClCompile Include="Source\Core\DirectionalLight.cpp" />
     <ClCompile Include="Source\Core\Input.cpp" />
     <ClCompile Include="Source\Graphics\Texture.cpp" />
     <ClCompile Include="Source\Graphics\ShaderCompiler.cpp" />
@@ -150,6 +151,7 @@
     <ClInclude Include="Source\Core\AppConfig.h" />
     <ClInclude Include="Source\Core\Transform.h" />
     <ClInclude Include="Source\Core\Camera.h" />
+    <ClInclude Include="Source\Core\DirectionalLight.h" />
     <ClInclude Include="Source\Core\Input.h" />
     <ClInclude Include="Source\Graphics\SwapChain.h" />
     <ClInclude Include="Source\Graphics\Renderer.h" />

@@ -29,6 +29,7 @@ namespace Shakunage
     class GraphicsDevice;
     class ImGuiLayer;
     struct Camera;
+    struct DirectionalLight;
 
     // 毎フレームの描画の流れをまとめるクラス
     // GPU に渡す描く仕事を書き込み、画面を塗って表に出す
@@ -45,12 +46,13 @@ namespace Shakunage
         Renderer& operator=(const Renderer&) = delete;
 
         // 画面を clearColor で塗り、vertices を indices の順に結んだ三角形に画像を貼って
-        // objectConstants の値で動かし、material の値で色を付けて、camera から見た形で描き、
-        // その上に imGuiLayer が締めた UI を描いて、表に出す
+        // objectConstants の値で動かし、material の値で色を付けて、light の光を当て、
+        // camera から見た形で描き、その上に imGuiLayer が締めた UI を描いて、表に出す
         void Render(
             const std::array<float, 4>& clearColor,
             bool vsync,
             const Camera& camera,
+            const DirectionalLight& light,
             std::span<const Vertex> vertices,
             std::span<const std::uint16_t> indices,
             const ObjectConstants& objectConstants,

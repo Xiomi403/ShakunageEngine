@@ -22,6 +22,7 @@ namespace Shakunage
         m_consolePanel.Draw();
         m_cubePanel.Draw(GetCubeTransform(), GetCubeSpinSpeed());
         m_materialPanel.Draw(GetCubeMaterial());
+        m_lightPanel.Draw(GetLight());
     }
 
     void EditorApplication::OnUpdate(float deltaTime)

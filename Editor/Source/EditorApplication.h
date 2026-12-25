@@ -3,6 +3,7 @@
 #include "Core/Application.h"
 #include "Panels/ConsolePanel.h"
 #include "Panels/CubePanel.h"
+#include "Panels/LightPanel.h"
 #include "Panels/MaterialPanel.h"
 #include "Panels/SettingsPanel.h"
 #include "Panels/StatsPanel.h"
@@ -33,5 +34,6 @@ namespace Shakunage
         ConsolePanel m_consolePanel;
         CubePanel m_cubePanel;
         MaterialPanel m_materialPanel;
+        LightPanel m_lightPanel;
     };
 }

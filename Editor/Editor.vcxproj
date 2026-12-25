@@ -91,6 +91,7 @@
     <ClCompile Include="Source\Panels\SettingsPanel.cpp" />
     <ClCompile Include="Source\Panels\StatsPanel.cpp" />
     <ClCompile Include="Source\Panels\CubePanel.cpp" />
+    <ClCompile Include="Source\Panels\LightPanel.cpp" />
     <ClCompile Include="Source\Panels\MaterialPanel.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -100,6 +101,7 @@
     <ClInclude Include="Source\Panels\SettingsPanel.h" />
     <ClInclude Include="Source\Panels\StatsPanel.h" />
     <ClInclude Include="Source\Panels\CubePanel.h" />
+    <ClInclude Include="Source\Panels\LightPanel.h" />
     <ClInclude Include="Source\Panels\MaterialPanel.h" />
   </ItemGroup>
   <ItemGroup>

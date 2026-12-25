@@ -15,5 +15,8 @@ namespace Shakunage
 
         // 画像のどこを貼るか。左上が (0, 0)、右下が (1, 1)
         DirectX::XMFLOAT2 m_uv = { 0.0f, 0.0f };
+
+        // 面が向いている方向。長さ 1 で持つ
+        DirectX::XMFLOAT3 m_normal = { 0.0f, 1.0f, 0.0f };
     };
 }

@@ -30,6 +30,9 @@
     <ClCompile Include="Source\Panels\CubePanel.cpp">
       <Filter>Source\Panels</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Panels\LightPanel.cpp">
+      <Filter>Source\Panels</Filter>
+    </ClCompile>
     <ClCompile Include="Source\Panels\MaterialPanel.cpp">
       <Filter>Source\Panels</Filter>
     </ClCompile>
@@ -51,6 +54,9 @@
       <Filter>Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Source\Panels\CubePanel.h">
+      <Filter>Source\Panels</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Panels\LightPanel.h">
       <Filter>Source\Panels</Filter>
     </ClInclude>
     <ClInclude Include="Source\Panels\MaterialPanel.h">

@@ -88,6 +88,11 @@ namespace Shakunage
         return m_camera;
     }
 
+    DirectionalLight& Application::GetLight()
+    {
+        return m_light;
+    }
+
     Transform& Application::GetCubeTransform()
     {
         return m_cubeTransform;
@@ -176,6 +181,7 @@ namespace Shakunage
             m_config.m_clearColor,
             m_config.m_vsync,
             m_camera,
+            m_light,
             kCubeVertices,
             kCubeIndices,
             objectConstants,

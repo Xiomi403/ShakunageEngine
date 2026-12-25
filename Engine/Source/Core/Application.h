@@ -2,6 +2,7 @@
 
 #include "Core/AppConfig.h"
 #include "Core/Camera.h"
+#include "Core/DirectionalLight.h"
 #include "Core/Input.h"
 #include "Core/Time.h"
 #include "Core/Transform.h"
@@ -51,6 +52,8 @@ namespace Shakunage
 
         // シーンを見るカメラを返す。子のクラスが動かすときに使う
         Camera& GetCamera();
+        // シーンを照らす光を返す。子のクラスがパネルから変えるときに使う
+        DirectionalLight& GetLight();
 
         // 立方体の位置・回転・大きさを返す。子のクラスがパネルから動かすときに使う
         Transform& GetCubeTransform();
@@ -73,7 +76,7 @@ namespace Shakunage
         // メンバは宣言した順に作られ、逆の順に片付けられる
         // 設定は、ほかのメンバを作るときに読むので一番先に置く
         // 立方体の Transform・回る速さ・マテリアルも、ほかのメンバに頼らない値なので設定の次に置く。7-1 で GameObject に移すまでの仮の置き場
-        // カメラも同じく、ほかのメンバに頼らない値なので設定の近くに置く
+        // カメラと光も同じく、ほかのメンバに頼らない値なので設定の近くに置く
         // Input はウィンドウの番号を使って作るので、ウィンドウの後に置く
         // Renderer はウィンドウとデバイスを使って作るので、その後に置く
         // ImGui はウィンドウとデバイスを使って作る。片付ける前に自分で GPU を待つので、Renderer の後でよい
@@ -88,6 +91,7 @@ namespace Shakunage
         DirectX::XMFLOAT3 m_cubeSpinSpeed = { 0.0f, DirectX::XMConvertToRadians(45.0f), 0.0f };
         Material m_cubeMaterial;
         Camera m_camera = { .m_position = { 0.0f, 1.0f, -5.0f } };
+        DirectionalLight m_light;
         Window m_window;
         Input m_input;
         GraphicsDevice m_graphicsDevice;

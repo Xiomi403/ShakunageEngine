@@ -1,5 +1,6 @@
 ﻿#include "Graphics/Renderer.h"
 #include "Core/Camera.h"
+#include "Core/DirectionalLight.h"
 #include "Core/Log.h"
 #include "Core/PathUtil.h"
 #include "Core/StringUtil.h"
@@ -78,6 +79,7 @@ namespace Shakunage
         const std::array<float, 4>& clearColor,
         bool vsync,
         const Camera& camera,
+        const DirectionalLight& light,
         std::span<const Vertex> vertices,
         std::span<const std::uint16_t> indices,
         const ObjectConstants& objectConstants,
@@ -121,6 +123,16 @@ namespace Shakunage
         const DirectX::XMMATRIX projection = camera.CalculateProjectionMatrix(CalculateAspectRatio(index));
         FrameConstants frameConstants;
         DirectX::XMStoreFloat4x4(&frameConstants.m_viewProjection, view * projection);
+
+        // シェーダーは光が来る方向を使うので、光が進む向きを逆にして渡す
+        DirectX::XMStoreFloat3(
+            &frameConstants.m_directionToLight,
+            DirectX::XMVectorNegate(light.CalculateDirection()));
+        frameConstants.m_ambient = light.m_ambient;
+        // 光の色と強さは、先に掛けて1つにしておく
+        DirectX::XMStoreFloat3(
+            &frameConstants.m_lightColor,
+            DirectX::XMVectorScale(DirectX::XMLoadFloat3(&light.m_color), light.m_intensity));
 
         // 今のフレームの場所に、頂点・インデックス・物ごとの値・画面ごとの値を写す
         m_vertexBuffer.Upload(index, vertices);
