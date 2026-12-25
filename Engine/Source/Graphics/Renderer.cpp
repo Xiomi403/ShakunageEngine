@@ -107,7 +107,7 @@ namespace Shakunage
 
         // 背景を塗り、奥行きの控えを一番奥に戻す
         m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
-        //m_depthBuffer.Clear(m_commandList.Get());
+        m_depthBuffer.Clear(m_commandList.Get());
 
         // 立方体を描く設定と、描く範囲を決める
         m_pipelineState->Apply(m_commandList.Get());
