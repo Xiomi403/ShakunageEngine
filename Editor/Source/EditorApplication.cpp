@@ -1,4 +1,5 @@
 ﻿#include "EditorApplication.h"
+#include "EditorCameraController.h"
 #include "Core/Log.h"
 
 namespace Shakunage
@@ -21,5 +22,16 @@ namespace Shakunage
         m_consolePanel.Draw();
         m_cubePanel.Draw(GetCubeTransform(), GetCubeSpinSpeed());
         m_materialPanel.Draw(GetCubeMaterial());
+    }
+
+    void EditorApplication::OnUpdate(float deltaTime)
+    {
+        // パネルを操作している間は、カメラを動かさない
+        if (IsUiUsingInput())
+        {
+            return;
+        }
+
+        EditorCameraController::Update(GetInput(), deltaTime, GetCamera());
     }
 }

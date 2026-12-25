@@ -19,10 +19,15 @@ namespace Shakunage
     };
 
     // 画面ごとに、全部の物で同じ値として使う値。定数バッファで GPU に渡す
-    // HLSL の cbuffer FrameConstants と同じ並びにする。5-2 でカメラの行列もここに入れる
+    // HLSL の cbuffer FrameConstants と同じ並びにする
     struct FrameConstants
     {
-        // 描き込む先の幅 ÷ 高さ
-        float m_aspectRatio = 1.0f;
+        // シーンの中の位置を、画面の位置に直す行列。ビューとプロジェクションが1つにまとまっている
+        DirectX::XMFLOAT4X4 m_viewProjection = {
+            1.0f, 0.0f, 0.0f, 0.0f,
+            0.0f, 1.0f, 0.0f, 0.0f,
+            0.0f, 0.0f, 1.0f, 0.0f,
+            0.0f, 0.0f, 0.0f, 1.0f
+        };
     };
 }

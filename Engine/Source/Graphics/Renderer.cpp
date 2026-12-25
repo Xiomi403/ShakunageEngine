@@ -1,4 +1,5 @@
 ﻿#include "Graphics/Renderer.h"
+#include "Core/Camera.h"
 #include "Core/Log.h"
 #include "Core/PathUtil.h"
 #include "Core/StringUtil.h"
@@ -76,6 +77,7 @@ namespace Shakunage
     void Renderer::Render(
         const std::array<float, 4>& clearColor,
         bool vsync,
+        const Camera& camera,
         std::span<const Vertex> vertices,
         std::span<const std::uint16_t> indices,
         const ObjectConstants& objectConstants,
@@ -113,8 +115,12 @@ namespace Shakunage
         m_pipelineState->Apply(m_commandList.Get());
         SetViewportToBackBuffer(index);
 
+        // シーンの中の位置を、カメラから見た位置に直してから、画面の位置に直す行列を作る
         // 縦横比は、描き込む先のバックバッファの大きさから求める
-        const FrameConstants frameConstants{ .m_aspectRatio = CalculateAspectRatio(index) };
+        const DirectX::XMMATRIX view = camera.CalculateViewMatrix();
+        const DirectX::XMMATRIX projection = camera.CalculateProjectionMatrix(CalculateAspectRatio(index));
+        FrameConstants frameConstants;
+        DirectX::XMStoreFloat4x4(&frameConstants.m_viewProjection, view * projection);
 
         // 今のフレームの場所に、頂点・インデックス・物ごとの値・画面ごとの値を写す
         m_vertexBuffer.Upload(index, vertices);

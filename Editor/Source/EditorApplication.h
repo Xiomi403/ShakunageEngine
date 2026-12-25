@@ -23,6 +23,9 @@ namespace Shakunage
         // エディタのパネルを組む
         void OnImGui() override;
 
+        // エディタのカメラを動かす
+        void OnUpdate(float deltaTime) override;
+
     private:
         // エディタのパネル。寿命がエディタと同じなので、直接持つ
         SettingsPanel m_settingsPanel;

@@ -11,6 +11,7 @@ namespace Shakunage
 {
     Application::Application()
         : m_window(m_config.m_title, m_config.m_width, m_config.m_height)
+        , m_input(m_window.GetHandle())
         , m_renderer(m_graphicsDevice, m_window.GetHandle(), m_config.m_backBufferCount)
         , m_imGuiLayer(
             m_graphicsDevice,
@@ -57,6 +58,11 @@ namespace Shakunage
         // エンジンだけのときは、パネルを何も組まない
     }
 
+    void Application::OnUpdate([[maybe_unused]] float deltaTime)
+    {
+        // エンジンだけのときは、何もしない
+    }
+
     AppConfig& Application::GetConfig()
     {
         return m_config;
@@ -65,6 +71,21 @@ namespace Shakunage
     const Time& Application::GetTime() const
     {
         return m_time;
+    }
+
+    const Input& Application::GetInput() const
+    {
+        return m_input;
+    }
+
+    bool Application::IsUiUsingInput() const
+    {
+        return m_imGuiLayer.IsUsingInput();
+    }
+
+    Camera& Application::GetCamera()
+    {
+        return m_camera;
     }
 
     Transform& Application::GetCubeTransform()
@@ -128,6 +149,9 @@ namespace Shakunage
             m_window.ResetResized();
         }
 
+        // マウスが動いた量を測り直す。入力を使う処理より先に済ませる
+        m_input.Update();
+
         // シェーダーが保存し直されていたら、UI を組む前に読み込み直す
         // 先に済ませると、増えた値のスライダーがこのフレームの Material パネルにすぐ並ぶ
         UpdateShaderHotReload(m_time.GetDeltaTime());
@@ -136,6 +160,9 @@ namespace Shakunage
         m_imGuiLayer.BeginFrame();
         OnImGui();
         m_imGuiLayer.EndFrame();
+
+        // UI が入力を使っているかが決まった後に、子のクラスの処理を呼ぶ
+        OnUpdate(m_time.GetDeltaTime());
 
         // 立方体を回す。時間を進めるのは持ち主の Application だけなので、デルタタイムを渡す
         UpdateCubeRotation(m_time.GetDeltaTime());
@@ -148,6 +175,7 @@ namespace Shakunage
         m_renderer.Render(
             m_config.m_clearColor,
             m_config.m_vsync,
+            m_camera,
             kCubeVertices,
             kCubeIndices,
             objectConstants,

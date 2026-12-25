@@ -1,4 +1,4 @@
-// 画像に頂点の色とマテリアルの色味を掛けて塗り、物ごとの行列で動かしてから、画面の縦横比に合わせて描くシェーダー
+// 画像に頂点の色とマテリアルの色味を掛けて塗り、物ごとの行列で動かしてから、カメラから見た形で描くシェーダー
 
 // 物ごとの値。C++ の ObjectConstants と同じ並びにする
 // 行列は、C++ と同じ行ごとの並びで読む。コンパイラへの指示の -Zpr で決めている
@@ -11,7 +11,8 @@ cbuffer ObjectConstants : register(b0)
 // 画面ごとの値。C++ の FrameConstants と同じ並びにする
 cbuffer FrameConstants : register(b1)
 {
-    float aspectRatio;
+    // シーンの中の位置を、画面の位置に直す行列。ビューとプロジェクションが1つにまとまっている
+    float4x4 viewProjection;
 };
 
 // マテリアルの値。C++ はこの cbuffer を DXC に調べてもらい、Material パネルに自動で並べる
@@ -48,13 +49,11 @@ VSOutput VSMain(VSInput input)
 {
     VSOutput output;
 
-    // 行列を掛けて、拡縮・回転・移動を一度に行う
+    // 物の行列を掛けて、シーンの中の位置に動かす
     // 4つ目の数を 1 にすると、行列の中の移動も効く
-    float4 moved = mul(float4(input.position, 1.0f), world);
-    
-    // 横の 1 は縦の 1 より縦横比の分だけ長く見えるので、横だけ縦横比で割って長さをそろえる
-    float2 corrected = float2(moved.x / aspectRatio, moved.y);
-    output.position = float4(corrected, moved.z, 1.0f);
+    float4 worldPosition = mul(float4(input.position, 1.0f), world);
+    // カメラの行列を掛けて、画面の位置に直す
+    output.position = mul(worldPosition, viewProjection);
 
     // 色はそのまま渡す。三角形の中の点の色は、3つの頂点の色を GPU が混ぜて作る
     output.color = input.color;
