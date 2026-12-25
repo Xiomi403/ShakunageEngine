@@ -103,6 +103,14 @@ namespace Shakunage
         ImGui_ImplDX12_RenderDrawData(ImGui::GetDrawData(), commandList);
     }
 
+    bool ImGuiLayer::IsUsingInput() const
+    {
+        // キーボードは WantCaptureKeyboard ではなく WantTextInput を見る
+        // WantCaptureKeyboard は、パネルを一度触った後もずっと true のままで、カメラを動かせなくなるため
+        const ImGuiIO& io = ImGui::GetIO();
+        return io.WantCaptureMouse || io.WantTextInput;
+    }
+
     void ImGuiLayer::LoadFont(const std::string& fontPath, float fontSize)
     {
         // ファイルが無いと ImGui の中で止まってしまうので、先に確かめる

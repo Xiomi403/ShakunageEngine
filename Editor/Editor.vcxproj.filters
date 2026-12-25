@@ -12,6 +12,9 @@
     <ClCompile Include="Source\EditorApplication.cpp">
       <Filter>Source</Filter>
     </ClCompile>
+    <ClCompile Include="Source\EditorCameraController.cpp">
+      <Filter>Source</Filter>
+    </ClCompile>
     <ClCompile Include="Source\main.cpp">
       <Filter>Source</Filter>
     </ClCompile>
@@ -33,6 +36,9 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\EditorApplication.h">
+      <Filter>Source</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\EditorCameraController.h">
       <Filter>Source</Filter>
     </ClInclude>
     <ClInclude Include="Source\Panels\ConsolePanel.h">

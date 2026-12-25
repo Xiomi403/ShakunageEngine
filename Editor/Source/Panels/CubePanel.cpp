@@ -6,17 +6,13 @@ namespace Shakunage
 {
     namespace
     {
-        // 横と縦の位置のスライダーの範囲。画面の端から端まで
-        constexpr float kPositionMin = -1.0f;
-        constexpr float kPositionMax = 1.0f;
-        // 奥行きのスライダーの範囲。0 が一番手前、1 が一番奥で、この外は描かれない
-        constexpr float kDepthMin = 0.0f;
-        constexpr float kDepthMax = 1.0f;
+        // 位置のスライダーの範囲。原点から前後左右と上下に動かせる
+        constexpr float kPositionMin = -10.0f;
+        constexpr float kPositionMax = 10.0f;
 
         // 大きさのスライダーの範囲
-        // 大きくしすぎると、回ったときに角が奥行きの 0〜1 からはみ出し、切れて見える
         constexpr float kScaleMin = 0.1f;
-        constexpr float kScaleMax = 1.0f;
+        constexpr float kScaleMax = 5.0f;
 
         // 角度のスライダーの範囲と表示。中ではラジアンで持ち、画面には度で出す
         constexpr float kAngleMinDegrees = -180.0f;
@@ -33,8 +29,7 @@ namespace Shakunage
         ImGui::Begin("Cube");
 
         // 位置と大きさ
-        ImGui::SliderFloat2("位置", &transform.m_position.x, kPositionMin, kPositionMax);
-        ImGui::SliderFloat("奥行き", &transform.m_position.z, kDepthMin, kDepthMax);
+        ImGui::SliderFloat3("位置", &transform.m_position.x, kPositionMin, kPositionMax);
         ImGui::SliderFloat3("大きさ", &transform.m_scale.x, kScaleMin, kScaleMax);
 
         ImGui::Separator();

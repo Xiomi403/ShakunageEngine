@@ -49,6 +49,9 @@ namespace Shakunage
         // 呼ぶ前に、描き込み先のバックバッファを OMSetRenderTargets で決めておくこと
         void Draw(ID3D12GraphicsCommandList* commandList) const;
 
+        // パネルの上でマウスを使っているか、パネルに文字を打っている間は true を返す
+        bool IsUsingInput() const;
+
     private:
         // fontPath のフォントを読み込み、パネルの文字に使う。見つからなければ ImGui の最初の文字のまま続ける
         void LoadFont(const std::string& fontPath, float fontSize);
