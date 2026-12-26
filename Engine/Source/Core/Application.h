@@ -9,6 +9,7 @@
 #include "Core/Window.h"
 #include "Graphics/GraphicsDevice.h"
 #include "Graphics/Material.h"
+#include "Graphics/Mesh.h"
 #include "Graphics/Renderer.h"
 #include "Graphics/ShaderWatcher.h"
 #include "UI/ImGuiLayer.h"
@@ -79,6 +80,7 @@ namespace Shakunage
         // カメラと光も同じく、ほかのメンバに頼らない値なので設定の近くに置く
         // Input はウィンドウの番号を使って作るので、ウィンドウの後に置く
         // Renderer はウィンドウとデバイスを使って作るので、その後に置く
+        // モデルの形は GPU が描くのに使う。Renderer が片付くときに GPU を待つので、その後で片付くよう Renderer の前に置く
         // ImGui はウィンドウとデバイスを使って作る。片付ける前に自分で GPU を待つので、Renderer の後でよい
         // シェーダーの見張り役は、保存に気付いたら Renderer に読み込み直しを頼むので、Renderer の後に置く
         // Time は作られた瞬間から測り始めるので、最初のデルタタイムに準備の時間が混ざらないよう最後に置く
@@ -95,6 +97,7 @@ namespace Shakunage
         Window m_window;
         Input m_input;
         GraphicsDevice m_graphicsDevice;
+        Mesh m_modelMesh;
         Renderer m_renderer;
         ImGuiLayer m_imGuiLayer;
         ShaderWatcher m_shaderWatcher;

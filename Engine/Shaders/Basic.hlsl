@@ -6,6 +6,8 @@ cbuffer ObjectConstants : register(b0)
 {
     // 物を動かす行列。拡縮・回転・移動が1つにまとまっている
     float4x4 world;
+    // 法線の向きを直す行列
+    float4x4 normalMatrix;
 };
 
 // 画面ごとの値。C++ の FrameConstants と同じ並びにする
@@ -68,8 +70,8 @@ VSOutput VSMain(VSInput input)
     // 画像のどこを読むかも、そのまま渡す。三角形の中の点の uv も、GPU が混ぜて作る
     output.uv = input.uv;
 
-    // 法線を、物と同じだけ回す。4つ目の数を 0 にすると、行列の中の移動は効かない
-    output.normal = mul(float4(input.normal, 0.0f), world).xyz;
+    // 法線の向きを直す。4つ目の数を 0 にすると、行列の中の移動は効かない
+    output.normal = mul(float4(input.normal, 0.0f), normalMatrix).xyz;
     return output;
 }
 

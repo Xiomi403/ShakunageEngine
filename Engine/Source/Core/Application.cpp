@@ -1,7 +1,7 @@
 ﻿#include "Core/Application.h"
 #include "Core/Log.h"
 #include "Core/PathUtil.h"
-#include "Graphics/CubeMesh.h"
+#include "Graphics/ModelLoader.h"
 
 #include <DirectXMath.h>
 
@@ -9,9 +9,17 @@
 
 namespace Shakunage
 {
+    namespace
+    {
+        // 最初に出すモデル。exe の横の Assets の中の、このフォルダとファイル
+        constexpr const wchar_t* kModelFolderName = L"Models";
+        constexpr const wchar_t* kModelFileName = L"Suzanne.fbx";
+    }
+
     Application::Application()
         : m_window(m_config.m_title, m_config.m_width, m_config.m_height)
         , m_input(m_window.GetHandle())
+        , m_modelMesh(m_graphicsDevice, ModelLoader::Load(GetAssetDirectory() / kModelFolderName / kModelFileName))
         , m_renderer(m_graphicsDevice, m_window.GetHandle(), m_config.m_backBufferCount)
         , m_imGuiLayer(
             m_graphicsDevice,
@@ -175,6 +183,7 @@ namespace Shakunage
         // 計算用の行列を、しまう用の型に写して GPU に渡せるようにする
         ObjectConstants objectConstants;
         DirectX::XMStoreFloat4x4(&objectConstants.m_world, m_cubeTransform.CalculateWorldMatrix());
+        DirectX::XMStoreFloat4x4(&objectConstants.m_normalMatrix, m_cubeTransform.CalculateNormalMatrix());
 
         // 描画は1フレームの最後に行う
         m_renderer.Render(
@@ -182,8 +191,7 @@ namespace Shakunage
             m_config.m_vsync,
             m_camera,
             m_light,
-            kCubeVertices,
-            kCubeIndices,
+            m_modelMesh,
             objectConstants,
             m_cubeMaterial,
             m_imGuiLayer);

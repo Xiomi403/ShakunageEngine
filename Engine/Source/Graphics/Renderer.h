@@ -3,7 +3,6 @@
 #include "Graphics/ConstantBuffer.h"
 #include "Graphics/DepthBuffer.h"
 #include "Graphics/DescriptorHeap.h"
-#include "Graphics/IndexBuffer.h"
 #include "Graphics/Material.h"
 #include "Graphics/MaterialLayout.h"
 #include "Graphics/PipelineState.h"
@@ -12,8 +11,6 @@
 #include "Graphics/ShaderConstants.h"
 #include "Graphics/SwapChain.h"
 #include "Graphics/Texture.h"
-#include "Graphics/Vertex.h"
-#include "Graphics/VertexBuffer.h"
 
 #include <directx/d3d12.h>
 #include <wrl/client.h>
@@ -21,13 +18,13 @@
 #include <array>
 #include <cstdint>
 #include <memory>
-#include <span>
 #include <vector>
 
 namespace Shakunage
 {
     class GraphicsDevice;
     class ImGuiLayer;
+    class Mesh;
     struct Camera;
     struct DirectionalLight;
 
@@ -45,7 +42,7 @@ namespace Shakunage
         Renderer(const Renderer&) = delete;
         Renderer& operator=(const Renderer&) = delete;
 
-        // 画面を clearColor で塗り、vertices を indices の順に結んだ三角形に画像を貼って
+        // 画面を clearColor で塗り、mesh の形に画像を貼って
         // objectConstants の値で動かし、material の値で色を付けて、light の光を当て、
         // camera から見た形で描き、その上に imGuiLayer が締めた UI を描いて、表に出す
         void Render(
@@ -53,8 +50,7 @@ namespace Shakunage
             bool vsync,
             const Camera& camera,
             const DirectionalLight& light,
-            std::span<const Vertex> vertices,
-            std::span<const std::uint16_t> indices,
+            const Mesh& mesh,
             const ObjectConstants& objectConstants,
             const Material& material,
             const ImGuiLayer& imGuiLayer);
@@ -103,16 +99,12 @@ namespace Shakunage
 
         // HLSL をコンパイルする係。シェーダーを作るときに使うので、シェーダーより先に並べる
         ShaderCompiler m_shaderCompiler;
-        // 立方体を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
+        // 物を塗るシェーダー。PSO を作るときに使うので、PSO より先に並べる
         // 読み込み直すときに作り直すので、unique_ptr で持つ
         std::unique_ptr<Shader> m_vertexShader;
         std::unique_ptr<Shader> m_pixelShader;
         // シェーダーと塗り方を固めた設定。シェーダーと一緒に作り直す
         std::unique_ptr<PipelineState> m_pipelineState;
-        // 描く頂点を GPU へ写す場所
-        VertexBuffer m_vertexBuffer;
-        // 頂点を使う順番を GPU へ写す場所
-        IndexBuffer m_indexBuffer;
         // 物ごとの値を GPU へ写す場所
         ConstantBuffer m_objectConstantBuffer;
         // 画面ごとの値を GPU へ写す場所
@@ -121,7 +113,7 @@ namespace Shakunage
         ConstantBuffer m_materialConstantBuffer;
         // シェーダーが読む物の札を並べる棚。画像はこの棚に札を書くので、画像より先に並べる
         DescriptorHeap m_srvHeap;
-        // 立方体に貼る画像
+        // 物に貼る画像
         Texture m_texture;
     };
 }

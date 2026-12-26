@@ -10,6 +10,9 @@ namespace Shakunage
         // 拡縮・回転・移動を1つにまとめた行列を返す
         DirectX::XMMATRIX CalculateWorldMatrix() const;
 
+        // 法線の向きを直す行列を返す。軸ごとに大きさが違っても、法線を面に垂直なまま保つ
+        DirectX::XMMATRIX CalculateNormalMatrix() const;
+
         // 位置。x が右、y が上、z が奥
         DirectX::XMFLOAT3 m_position = { 0.0f, 0.0f, 0.0f };
 

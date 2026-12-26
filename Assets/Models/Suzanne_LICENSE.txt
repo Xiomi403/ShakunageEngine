@@ -1,0 +1,5 @@
+Suzanne.glb / Suzanne.fbx
+  (c) 2017 UX3D, Norbert Nopper
+  License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+  Source: https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Suzanne
+  Changes: textures and tangents removed, identical vertices merged, packed into a single .glb, and exported to .fbx

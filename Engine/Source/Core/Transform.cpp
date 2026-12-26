@@ -17,4 +17,11 @@ namespace Shakunage
         // 左から順に効く。その場で大きさを変えて回してから、最後に動かす
         return scale * rotation * translation;
     }
+
+    DirectX::XMMATRIX Transform::CalculateNormalMatrix() const
+    {
+        // 逆行列を転置した行列を掛けると、法線は面に垂直なまま向きが変わる
+        return DirectX::XMMatrixTranspose(
+            DirectX::XMMatrixInverse(nullptr, CalculateWorldMatrix()));
+    }
 }

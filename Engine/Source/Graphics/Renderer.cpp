@@ -7,6 +7,7 @@
 #include "Graphics/DxHelper.h"
 #include "Graphics/GraphicsConstants.h"
 #include "Graphics/GraphicsDevice.h"
+#include "Graphics/Mesh.h"
 #include "UI/ImGuiLayer.h"
 
 #include <directx/d3dx12.h>
@@ -27,11 +28,6 @@ namespace Shakunage
         constexpr const wchar_t* kPixelShaderEntryPoint = L"PSMain";
         constexpr const wchar_t* kPixelShaderTarget = L"ps_6_0";
 
-        // 1回に描ける頂点の数。立方体1つ分で、6面 × 頂点4つ
-        constexpr UINT kMaxVertexCount = 24;
-        // 1回に描けるインデックスの数。立方体1つ分で、6面 × 三角形2つ × 頂点3つ
-        constexpr UINT kMaxIndexCount = 36;
-
         // マテリアルの値を入れられる大きさ。定数バッファの1区切りの 256 バイトで、float なら 64 個分
         constexpr UINT kMaxMaterialConstantsSize = 256;
 
@@ -41,7 +37,7 @@ namespace Shakunage
         // 棚に並べられる札の数。今は貼る画像1枚だけだが、画像が増えたときのために少し多めにとる
         constexpr UINT kSrvDescriptorCount = 16;
 
-        // 立方体に貼る画像。exe の横の Assets の中の、このフォルダとファイル
+        // 物に貼る画像。exe の横の Assets の中の、このフォルダとファイル
         constexpr const wchar_t* kTextureFolderName = L"Textures";
         constexpr const wchar_t* kTextureFileName = L"UVChecker.png";
     }
@@ -53,8 +49,6 @@ namespace Shakunage
         , m_vertexShader(CompileShader(kVertexShaderEntryPoint, kVertexShaderTarget))
         , m_pixelShader(CompileShader(kPixelShaderEntryPoint, kPixelShaderTarget))
         , m_pipelineState(std::make_unique<PipelineState>(device.GetDevice(), *m_vertexShader, *m_pixelShader))
-        , m_vertexBuffer(device.GetDevice(), kMaxVertexCount, bufferCount)
-        , m_indexBuffer(device.GetDevice(), kMaxIndexCount, bufferCount)
         , m_objectConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(ObjectConstants)), bufferCount)
         , m_frameConstantBuffer(device.GetDevice(), static_cast<UINT>(sizeof(FrameConstants)), bufferCount)
         , m_materialConstantBuffer(device.GetDevice(), kMaxMaterialConstantsSize, bufferCount)
@@ -80,8 +74,7 @@ namespace Shakunage
         bool vsync,
         const Camera& camera,
         const DirectionalLight& light,
-        std::span<const Vertex> vertices,
-        std::span<const std::uint16_t> indices,
+        const Mesh& mesh,
         const ObjectConstants& objectConstants,
         const Material& material,
         const ImGuiLayer& imGuiLayer)
@@ -113,7 +106,7 @@ namespace Shakunage
         m_commandList->ClearRenderTargetView(rtvHandle, clearColor.data(), 0, nullptr);
         m_depthBuffer.Clear(m_commandList.Get());
 
-        // 立方体を描く設定と、描く範囲を決める
+        // 物を描く設定と、描く範囲を決める
         m_pipelineState->Apply(m_commandList.Get());
         SetViewportToBackBuffer(index);
 
@@ -134,15 +127,11 @@ namespace Shakunage
             &frameConstants.m_lightColor,
             DirectX::XMVectorScale(DirectX::XMLoadFloat3(&light.m_color), light.m_intensity));
 
-        // 今のフレームの場所に、頂点・インデックス・物ごとの値・画面ごとの値を写す
-        m_vertexBuffer.Upload(index, vertices);
-        m_indexBuffer.Upload(index, indices);
+        // 今のフレームの場所に、物ごとの値と画面ごとの値を写す
         m_objectConstantBuffer.Upload(index, objectConstants);
         m_frameConstantBuffer.Upload(index, frameConstants);
 
         // 写した場所を、これから描くときに使う物として渡す
-        m_vertexBuffer.Bind(index, m_commandList.Get());
-        m_indexBuffer.Bind(index, m_commandList.Get());
         m_objectConstantBuffer.Bind(index, m_commandList.Get(), kObjectConstantsRootParameterIndex);
         m_frameConstantBuffer.Bind(index, m_commandList.Get(), kFrameConstantsRootParameterIndex);
 
@@ -156,9 +145,8 @@ namespace Shakunage
         m_commandList->SetDescriptorHeaps(1, &srvHeap);
         m_commandList->SetGraphicsRootDescriptorTable(kTextureRootParameterIndex, m_texture.GetGpuHandle());
 
-        // インデックスを3つずつ読み、その番号の頂点を結んだ三角形として描く
-        m_commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-        m_commandList->DrawIndexedInstanced(static_cast<UINT>(indices.size()), 1, 0, 0, 0);
+        // 形ごとの札と描く命令は、mesh が自分で書き込む
+        mesh.Draw(m_commandList.Get());
 
         // UI は奥行きを使わないので、描き込み先から深度バッファを外す
         m_commandList->OMSetRenderTargets(1, &rtvHandle, FALSE, nullptr);

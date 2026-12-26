@@ -54,7 +54,7 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(SolutionDir)ThirdParty\DirectX-Headers\include;$(SolutionDir)ThirdParty\imgui;$(SolutionDir)ThirdParty\imgui\backends;$(SolutionDir)ThirdParty\stb;$(SolutionDir)ThirdParty\dxc\inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(SolutionDir)ThirdParty\DirectX-Headers\include;$(SolutionDir)ThirdParty\imgui;$(SolutionDir)ThirdParty\imgui\backends;$(SolutionDir)ThirdParty\stb;$(SolutionDir)ThirdParty\cgltf;$(SolutionDir)ThirdParty\ufbx;$(SolutionDir)ThirdParty\dxc\inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
@@ -68,7 +68,7 @@
       <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
-      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(SolutionDir)ThirdParty\DirectX-Headers\include;$(SolutionDir)ThirdParty\imgui;$(SolutionDir)ThirdParty\imgui\backends;$(SolutionDir)ThirdParty\stb;$(SolutionDir)ThirdParty\dxc\inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)Source;$(SolutionDir)ThirdParty\DirectX-Headers\include;$(SolutionDir)ThirdParty\imgui;$(SolutionDir)ThirdParty\imgui\backends;$(SolutionDir)ThirdParty\stb;$(SolutionDir)ThirdParty\cgltf;$(SolutionDir)ThirdParty\ufbx;$(SolutionDir)ThirdParty\dxc\inc;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
     </ClCompile>
@@ -90,8 +90,12 @@
     <ClCompile Include="Source\Core\PathUtil.cpp" />
     <ClCompile Include="Source\Graphics\Shader.cpp" />
     <ClCompile Include="Source\Graphics\PipelineState.cpp" />
-    <ClCompile Include="Source\Graphics\VertexBuffer.cpp" />
-    <ClCompile Include="Source\Graphics\IndexBuffer.cpp" />
+    <ClCompile Include="Source\Graphics\StaticBuffer.cpp" />
+    <ClCompile Include="Source\Graphics\Mesh.cpp" />
+    <ClCompile Include="Source\Graphics\ModelLoader.cpp" />
+    <ClCompile Include="Source\Graphics\ModelFile.cpp" />
+    <ClCompile Include="Source\Graphics\GltfLoader.cpp" />
+    <ClCompile Include="Source\Graphics\FbxLoader.cpp" />
     <ClCompile Include="Source\Graphics\ConstantBuffer.cpp" />
     <ClCompile Include="Source\Graphics\DescriptorHeap.cpp" />
     <ClCompile Include="Source\Graphics\DepthBuffer.cpp" />
@@ -103,6 +107,14 @@
     <ClCompile Include="Source\Graphics\ShaderCompiler.cpp" />
     <ClCompile Include="Source\Graphics\ShaderWatcher.cpp" />
     <ClCompile Include="Source\Graphics\Material.cpp" />
+    <ClCompile Include="Source\Graphics\Cgltf.cpp">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\Ufbx.cpp">
+      <WarningLevel>TurnOffAllWarnings</WarningLevel>
+      <SDLCheck>false</SDLCheck>
+    </ClCompile>
     <ClCompile Include="Source\Graphics\StbImage.cpp">
       <WarningLevel>TurnOffAllWarnings</WarningLevel>
       <SDLCheck>false</SDLCheck>
@@ -160,8 +172,13 @@
     <ClInclude Include="Source\Graphics\Shader.h" />
     <ClInclude Include="Source\Graphics\PipelineState.h" />
     <ClInclude Include="Source\Graphics\Vertex.h" />
-    <ClInclude Include="Source\Graphics\VertexBuffer.h" />
-    <ClInclude Include="Source\Graphics\IndexBuffer.h" />
+    <ClInclude Include="Source\Graphics\StaticBuffer.h" />
+    <ClInclude Include="Source\Graphics\MeshData.h" />
+    <ClInclude Include="Source\Graphics\Mesh.h" />
+    <ClInclude Include="Source\Graphics\ModelLoader.h" />
+    <ClInclude Include="Source\Graphics\ModelFile.h" />
+    <ClInclude Include="Source\Graphics\GltfLoader.h" />
+    <ClInclude Include="Source\Graphics\FbxLoader.h" />
     <ClInclude Include="Source\Graphics\ConstantBuffer.h" />
     <ClInclude Include="Source\Graphics\ShaderConstants.h" />
     <ClInclude Include="Source\Graphics\DescriptorHeap.h" />
@@ -173,6 +190,8 @@
     <ClInclude Include="Source\Graphics\Material.h" />
     <ClInclude Include="Source\Graphics\MaterialLayout.h" />
     <ClInclude Include="..\ThirdParty\stb\stb_image.h" />
+    <ClInclude Include="..\ThirdParty\cgltf\cgltf.h" />
+    <ClInclude Include="..\ThirdParty\ufbx\ufbx.h" />
     <ClInclude Include="..\ThirdParty\imgui\imconfig.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui.h" />
     <ClInclude Include="..\ThirdParty\imgui\imgui_internal.h" />
@@ -188,6 +207,12 @@
     </CopyFileToFolders>
     <CopyFileToFolders Include="..\Assets\Textures\UVChecker.png">
       <DestinationFolders>$(OutDir)Assets\Textures</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="..\Assets\Models\Suzanne.glb">
+      <DestinationFolders>$(OutDir)Assets\Models</DestinationFolders>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="..\Assets\Models\Suzanne.fbx">
+      <DestinationFolders>$(OutDir)Assets\Models</DestinationFolders>
     </CopyFileToFolders>
     <CopyFileToFolders Include="..\ThirdParty\dxc\bin\x64\dxcompiler.dll">
       <DestinationFolders>$(OutDir)</DestinationFolders>

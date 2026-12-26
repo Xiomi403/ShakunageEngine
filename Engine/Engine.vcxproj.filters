@@ -28,6 +28,12 @@
     <Filter Include="ThirdParty\stb">
       <UniqueIdentifier>{D8F4B0C3-6E5A-4C79-9B2D-3F4E5A6B7C8D}</UniqueIdentifier>
     </Filter>
+    <Filter Include="ThirdParty\cgltf">
+      <UniqueIdentifier>{A7C3E5F1-2B4D-4E86-9F1A-6C7D8E9FA0B1}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ThirdParty\ufbx">
+      <UniqueIdentifier>{B8D4F6A2-3C5E-4F97-8A2B-7D8E9FA0B1C2}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Assets">
       <UniqueIdentifier>{E9A5C1D4-7F6B-4D80-AC3E-4A5F6B7C8D9E}</UniqueIdentifier>
     </Filter>
@@ -81,10 +87,22 @@
     <ClCompile Include="Source\Graphics\PipelineState.cpp">
       <Filter>Source\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Graphics\VertexBuffer.cpp">
+    <ClCompile Include="Source\Graphics\StaticBuffer.cpp">
       <Filter>Source\Graphics</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Graphics\IndexBuffer.cpp">
+    <ClCompile Include="Source\Graphics\Mesh.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\ModelLoader.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\ModelFile.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\GltfLoader.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\FbxLoader.cpp">
       <Filter>Source\Graphics</Filter>
     </ClCompile>
     <ClCompile Include="Source\Graphics\ConstantBuffer.cpp">
@@ -182,10 +200,25 @@
     <ClInclude Include="Source\Graphics\Vertex.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Graphics\VertexBuffer.h">
+    <ClInclude Include="Source\Graphics\StaticBuffer.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Graphics\IndexBuffer.h">
+    <ClInclude Include="Source\Graphics\MeshData.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Mesh.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\ModelLoader.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\ModelFile.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\GltfLoader.h">
+      <Filter>Source\Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\FbxLoader.h">
       <Filter>Source\Graphics</Filter>
     </ClInclude>
     <ClInclude Include="Source\Graphics\ConstantBuffer.h">
@@ -249,6 +282,12 @@
     <ClCompile Include="Source\Graphics\StbImage.cpp">
       <Filter>Source\Graphics</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Graphics\Cgltf.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Graphics\Ufbx.cpp">
+      <Filter>Source\Graphics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Graphics\DescriptorHeap.h">
@@ -266,9 +305,21 @@
     <ClInclude Include="..\ThirdParty\stb\stb_image.h">
       <Filter>ThirdParty\stb</Filter>
     </ClInclude>
+    <ClInclude Include="..\ThirdParty\cgltf\cgltf.h">
+      <Filter>ThirdParty\cgltf</Filter>
+    </ClInclude>
+    <ClInclude Include="..\ThirdParty\ufbx\ufbx.h">
+      <Filter>ThirdParty\ufbx</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <CopyFileToFolders Include="..\Assets\Textures\UVChecker.png">
+      <Filter>Assets</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="..\Assets\Models\Suzanne.glb">
+      <Filter>Assets</Filter>
+    </CopyFileToFolders>
+    <CopyFileToFolders Include="..\Assets\Models\Suzanne.fbx">
       <Filter>Assets</Filter>
     </CopyFileToFolders>
   </ItemGroup>
